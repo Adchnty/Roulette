@@ -6,492 +6,81 @@
 <title>رولت سلطنتی</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
 <style>
-    * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
-        height: 100%;
-        overflow: hidden;
-    }
-    body {
-        background-color: #081810;
-        color: #e6efe9;
-        display: flex;
-        justify-content: center;
-    }
-    .app {
-        width: 100%;
-        max-width: 430px;
-        height: 100dvh;
-        background-color: #0d261a;
-        display: flex;
-        flex-direction: column;
-        padding: 6px 8px 6px;
-        gap: 5px;
-        overflow: hidden;
-    }
-
-    .header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-shrink: 0;
-    }
-    .header-title {
-        color: #e5b85b;
-        font-size: 0.95rem;
-        font-weight: bold;
-    }
-    .header-right {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-    }
-    .balance-box {
-        background-color: #123324;
-        border: 1px solid #2d5a44;
-        border-radius: 14px;
-        padding: 2px 8px;
-        font-size: 0.72rem;
-        color: #e5b85b;
-    }
-    .live-box {
-        background-color: #0f2d20;
-        border: 1px solid #2a5440;
-        border-radius: 14px;
-        padding: 2px 6px;
-        font-size: 0.62rem;
-        color: #9fc4b2;
-    }
-
-    .round-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-shrink: 0;
-    }
-    .round-id {
-        font-size: 0.65rem;
-        color: #a8c7b8;
-        direction: ltr;
-    }
-    .history {
-        display: flex;
-        gap: 3px;
-        direction: ltr;
-    }
-    .history span {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.6rem;
-        font-weight: bold;
-        color: #fff;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', Tahoma, Arial, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; }
+    body { background-color: #081810; color: #e6efe9; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 430px; height: 100dvh; background-color: #0d261a; display: flex; flex-direction: column; padding: 6px 8px 6px; gap: 5px; overflow: hidden; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .header-title { color: #e5b85b; font-size: 0.95rem; font-weight: bold; }
+    .header-right { display: flex; align-items: center; gap: 5px; }
+    .balance-box { background-color: #123324; border: 1px solid #2d5a44; border-radius: 14px; padding: 2px 8px; font-size: 0.72rem; color: #e5b85b; }
+    .live-box { background-color: #0f2d20; border: 1px solid #2a5440; border-radius: 14px; padding: 2px 6px; font-size: 0.62rem; color: #9fc4b2; }
+    .round-row { display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .round-id { font-size: 0.65rem; color: #a8c7b8; direction: ltr; }
+    .history { display: flex; gap: 3px; direction: ltr; }
+    .history span { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: bold; color: #fff; }
     .red { background-color: #b82828; }
     .black { background-color: #1a1a1a; border: 1px solid #333; }
     .green { background-color: #1d7a3c; }
     .history .last { border: 2px solid #e5b85b; }
-
-    .wheel-row {
-        display: flex;
-        gap: 6px;
-        align-items: stretch;
-        flex-shrink: 0;
-    }
-    .bets-panel {
-        flex: 1;
-        background-color: #103021;
-        border: 1px solid #2b5742;
-        border-radius: 8px;
-        padding: 5px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        font-size: 0.68rem;
-        max-height: 150px;
-        overflow-y: auto;
-    }
-    .wheel-box {
-        position: relative;
-        width: 150px;
-        height: 150px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    canvas {
-        width: 150px;
-        height: 150px;
-    }
-    .wheel-center {
-        position: absolute;
-        width: 66px;
-        height: 66px;
-        border-radius: 50%;
-        background-color: #2b2110;
-        border: 2px solid #c9a24b;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        color: #e5b85b;
-    }
-    .wheel-center .t {
-        font-size: 0.82rem;
-        font-weight: bold;
-    }
-    .wheel-center .s {
-        font-size: 0.46rem;
-        color: #d1bf91;
-        margin-top: 1px;
-    }
-    .pointer {
-        position: absolute;
-        top: -3px;
-        width: 0;
-        height: 0;
-        border-left: 6px solid transparent;
-        border-right: 6px solid transparent;
-        border-top: 11px solid #e5b85b;
-        z-index: 2;
-    }
-
-    .panel-head {
-        display: flex;
-        justify-content: space-between;
-        color: #a8c7b8;
-        font-size: 0.62rem;
-        padding-bottom: 3px;
-        border-bottom: 1px solid #224a38;
-    }
-    .bet-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background-color: #163d2c;
-        border-radius: 5px;
-        padding: 3px 6px;
-        border-right: 2px solid #e5b85b;
-        font-size: 0.65rem;
-        gap: 4px;
-    }
-    .bet-user {
-        color: #9ec2b0;
-        font-size: 0.58rem;
-    }
-    .bet-amount {
-        color: #e5b85b;
-        font-weight: bold;
-        font-size: 0.65rem;
-    }
-    .empty-bets {
-        margin: auto;
-        color: #5d806f;
-        font-size: 0.68rem;
-    }
-
-    .timer-banner {
-        background-color: #133527;
-        border: 1px solid #2e5c46;
-        border-radius: 6px;
-        padding: 4px;
-        text-align: center;
-        color: #e5b85b;
-        font-size: 0.72rem;
-        font-weight: bold;
-        flex-shrink: 0;
-    }
-
-    .board {
-        background-color: #113424;
-        border: 1px solid #2b5943;
-        border-radius: 8px;
-        padding: 5px;
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        flex-shrink: 0;
-    }
-    .board-top {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.58rem;
-        color: #9ec2b0;
-    }
-
-    .numbers-grid {
-        display: grid;
-        grid-template-columns: 28px repeat(12, 1fr);
-        grid-template-rows: repeat(3, 25px);
-        gap: 3px;
-        direction: ltr;
-    }
-    .cell {
-        border-radius: 4px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        font-size: 0.68rem;
-        cursor: pointer;
-        position: relative;
-        border: none;
-        color: #fff;
-    }
+    .wheel-row { display: flex; gap: 6px; align-items: stretch; flex-shrink: 0; }
+    .bets-panel { flex: 1; background-color: #103021; border: 1px solid #2b5742; border-radius: 8px; padding: 5px; display: flex; flex-direction: column; gap: 4px; font-size: 0.68rem; max-height: 150px; overflow-y: auto; }
+    .wheel-box { position: relative; width: 150px; height: 150px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    canvas { width: 150px; height: 150px; }
+    .wheel-center { position: absolute; width: 66px; height: 66px; border-radius: 50%; background-color: #2b2110; border: 2px solid #c9a24b; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e5b85b; }
+    .wheel-center .t { font-size: 0.82rem; font-weight: bold; }
+    .wheel-center .s { font-size: 0.46rem; color: #d1bf91; margin-top: 1px; }
+    .pointer { position: absolute; top: -3px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 11px solid #e5b85b; z-index: 2; }
+    .panel-head { display: flex; justify-content: space-between; color: #a8c7b8; font-size: 0.62rem; padding-bottom: 3px; border-bottom: 1px solid #224a38; }
+    .bet-item { display: flex; justify-content: space-between; align-items: center; background-color: #163d2c; border-radius: 5px; padding: 3px 6px; border-right: 2px solid #e5b85b; font-size: 0.65rem; gap: 4px; }
+    .bet-user { color: #9ec2b0; font-size: 0.58rem; }
+    .bet-amount { color: #e5b85b; font-weight: bold; font-size: 0.65rem; }
+    .empty-bets { margin: auto; color: #5d806f; font-size: 0.68rem; }
+    .timer-banner { background-color: #133527; border: 1px solid #2e5c46; border-radius: 6px; padding: 4px; text-align: center; color: #e5b85b; font-size: 0.72rem; font-weight: bold; flex-shrink: 0; }
+    .board { background-color: #113424; border: 1px solid #2b5943; border-radius: 8px; padding: 5px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+    .board-top { display: flex; justify-content: space-between; font-size: 0.58rem; color: #9ec2b0; }
+    .numbers-grid { display: grid; grid-template-columns: 28px repeat(12, 1fr); grid-template-rows: repeat(3, 25px); gap: 3px; direction: ltr; }
+    .cell { border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.68rem; cursor: pointer; position: relative; border: none; color: #fff; }
     .cell:active { opacity: 0.8; }
     .cell.red { background-color: #b82828; }
     .cell.black { background-color: #1a1a1a; border: 1px solid #333; }
-    .cell.green {
-        background-color: #1d7a3c;
-        grid-column: 1;
-        grid-row: 1 / span 3;
-    }
-    .cell.selected, .out-cell.selected {
-        outline: 2px solid #e5b85b;
-    }
-    .cell.bet-on, .out-cell.bet-on {
-        outline: 2px solid #fff;
-    }
-    .badge {
-        position: absolute;
-        top: -3px;
-        left: -3px;
-        background-color: #e5b85b;
-        color: #000;
-        font-size: 0.48rem;
-        min-width: 13px;
-        height: 13px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0 2px;
-    }
-
-    .outside-3 {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 3px;
-    }
-    .outside-6 {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 3px;
-    }
-    .out-cell {
-        background-color: #163d2c;
-        border: 1px solid #2d5a45;
-        border-radius: 5px;
-        padding: 3px 1px;
-        text-align: center;
-        font-size: 0.6rem;
-        cursor: pointer;
-        position: relative;
-        color: #fff;
-    }
-    .out-cell small {
-        display: block;
-        color: #e5b85b;
-        font-size: 0.52rem;
-    }
+    .cell.green { background-color: #1d7a3c; grid-column: 1; grid-row: 1 / span 3; }
+    .cell.selected, .out-cell.selected { outline: 2px solid #e5b85b; }
+    .cell.bet-on, .out-cell.bet-on { outline: 2px solid #fff; }
+    .badge { position: absolute; top: -3px; left: -3px; background-color: #e5b85b; color: #000; font-size: 0.48rem; min-width: 13px; height: 13px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 2px; }
+    .outside-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .outside-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+    .out-cell { background-color: #163d2c; border: 1px solid #2d5a45; border-radius: 5px; padding: 3px 1px; text-align: center; font-size: 0.6rem; cursor: pointer; position: relative; color: #fff; }
+    .out-cell small { display: block; color: #e5b85b; font-size: 0.52rem; }
     .out-cell.red { background-color: #b82828; border-color: #8a1e1e; }
     .out-cell.black { background-color: #1a1a1a; border-color: #000; }
     .out-cell.bet-on { outline: 2px solid #fff; }
-
-    .confirm-btn {
-        background-color: #e5b85b;
-        color: #0d261a;
-        border: none;
-        border-radius: 8px;
-        padding: 7px;
-        font-size: 0.8rem;
-        font-weight: bold;
-        cursor: pointer;
-        width: 100%;
-        flex-shrink: 0;
-    }
-    .confirm-btn:disabled {
-        background-color: #3b4f44;
-        color: #7d9688;
-        cursor: not-allowed;
-    }
-
-    .chips {
-        display: flex;
-        justify-content: space-between;
-        gap: 5px;
-        flex-shrink: 0;
-    }
-    .chip {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-        font-size: 0.68rem;
-        cursor: pointer;
-        border: 2px solid rgba(255,255,255,0.3);
-        color: #fff;
-    }
-    .chip.active {
-        border: 2px solid #fff;
-        outline: 2px solid #e5b85b;
-    }
+    .confirm-btn { background-color: #e5b85b; color: #0d261a; border: none; border-radius: 8px; padding: 7px; font-size: 0.8rem; font-weight: bold; cursor: pointer; width: 100%; flex-shrink: 0; }
+    .confirm-btn:disabled { background-color: #3b4f44; color: #7d9688; cursor: not-allowed; }
+    .chips { display: flex; justify-content: space-between; gap: 5px; flex-shrink: 0; }
+    .chip { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.68rem; cursor: pointer; border: 2px solid rgba(255,255,255,0.3); color: #fff; }
+    .chip.active { border: 2px solid #fff; outline: 2px solid #e5b85b; }
     .c10 { background-color: #2b5c8f; }
     .c100 { background-color: #278052; }
     .c500 { background-color: #cc6f1f; }
     .c1k { background-color: #b82828; }
     .c5k { background-color: #6f2da8; }
     .cmax { background-color: #2a2a2a; color: #e5b85b; }
-
-    .controls {
-        display: flex;
-        gap: 4px;
-        flex-shrink: 0;
-    }
-    .ctrl {
-        background-color: #143528;
-        border: 1px solid #2f5c47;
-        border-radius: 6px;
-        color: #fff;
-        padding: 4px 2px;
-        font-size: 0.6rem;
-        cursor: pointer;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1px;
-    }
-    .ctrl-total {
-        flex: 2;
-        background-color: #0d251b;
-        border: 1px solid #2a5440;
-        border-radius: 6px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.58rem;
-        color: #9ec2b0;
-    }
-    .ctrl-total strong {
-        color: #e5b85b;
-        font-size: 0.74rem;
-    }
-
-    .footer-box {
-        background-color: #0e2a1f;
-        border: 1px solid #295441;
-        border-radius: 8px;
-        padding: 5px;
-        text-align: center;
-        flex-shrink: 0;
-    }
-    .footer-box .main {
-        color: #bfd6ca;
-        font-size: 0.78rem;
-        font-weight: bold;
-    }
-    .footer-box .sub {
-        color: #7fa391;
-        font-size: 0.58rem;
-        margin-top: 1px;
-    }
-    .hash {
-        text-align: center;
-        color: #4f6e60;
-        font-size: 0.52rem;
-        direction: ltr;
-        flex-shrink: 0;
-    }
-
-    .toast {
-        position: fixed;
-        top: 12px;
-        left: 50%;
-        transform: translateX(-50%);
-        background-color: #1d7a3c;
-        color: #fff;
-        padding: 8px 18px;
-        border-radius: 16px;
-        font-size: 0.78rem;
-        font-weight: bold;
-        display: none;
-        z-index: 99;
-        border: 1px solid #7fe0a0;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-        text-align: center;
-        white-space: nowrap;
-    }
-
-    .login-screen {
-        position: fixed;
-        inset: 0;
-        background-color: #081810;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 200;
-        padding: 20px;
-    }
-    .login-box {
-        background-color: #0f2a1e;
-        border: 1px solid #2b5943;
-        border-radius: 14px;
-        padding: 20px;
-        width: 100%;
-        max-width: 340px;
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-    .login-box h2 {
-        color: #e5b85b;
-        text-align: center;
-        font-size: 1rem;
-    }
-    .login-box input {
-        width: 100%;
-        padding: 10px;
-        border-radius: 8px;
-        border: 1px solid #2d5a45;
-        background-color: #0d251b;
-        color: #fff;
-        font-size: 0.82rem;
-        outline: none;
-    }
-    .login-box input:focus {
-        border-color: #e5b85b;
-    }
-    .login-btn {
-        background-color: #e5b85b;
-        color: #0d261a;
-        border: none;
-        border-radius: 8px;
-        padding: 10px;
-        font-weight: bold;
-        font-size: 0.85rem;
-        cursor: pointer;
-    }
-    .login-err {
-        color: #ff6b6b;
-        font-size: 0.7rem;
-        text-align: center;
-        min-height: 14px;
-    }
+    .controls { display: flex; gap: 4px; flex-shrink: 0; }
+    .ctrl { background-color: #143528; border: 1px solid #2f5c47; border-radius: 6px; color: #fff; padding: 4px 2px; font-size: 0.6rem; cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .ctrl-total { flex: 2; background-color: #0d251b; border: 1px solid #2a5440; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.58rem; color: #9ec2b0; }
+    .ctrl-total strong { color: #e5b85b; font-size: 0.74rem; }
+    .footer-box { background-color: #0e2a1f; border: 1px solid #295441; border-radius: 8px; padding: 5px; text-align: center; flex-shrink: 0; }
+    .footer-box .main { color: #bfd6ca; font-size: 0.78rem; font-weight: bold; }
+    .footer-box .sub { color: #7fa391; font-size: 0.58rem; margin-top: 1px; }
+    .toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background-color: #1d7a3c; color: #fff; padding: 8px 18px; border-radius: 16px; font-size: 0.78rem; font-weight: bold; display: none; z-index: 99; border: 1px solid #7fe0a0; box-shadow: 0 4px 12px rgba(0,0,0,0.5); text-align: center; white-space: nowrap; }
+    .login-screen { position: fixed; inset: 0; background-color: #081810; display: flex; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+    .login-box { background-color: #0f2a1e; border: 1px solid #2b5943; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+    .login-box h2 { color: #e5b85b; text-align: center; font-size: 1rem; }
+    .login-box input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #2d5a45; background-color: #0d251b; color: #fff; font-size: 0.82rem; outline: none; }
+    .login-box input:focus { border-color: #e5b85b; }
+    .login-btn { background-color: #e5b85b; color: #0d261a; border: none; border-radius: 8px; padding: 10px; font-weight: bold; font-size: 0.85rem; cursor: pointer; }
+    .login-err { color: #ff6b6b; font-size: 0.7rem; text-align: center; min-height: 14px; }
 </style>
 </head>
 <body>
@@ -603,7 +192,7 @@
     let myUsername = null;
     let balance = 0;
     let chip = 1000;
-    let bets = {};         // شرط‌های ثبت‌شده این کاربر (برای نمایش)
+    let bets = {};
     let pending = {};
     let pendingLog = [];
     let spinning = false;
@@ -613,7 +202,7 @@
     let historyNumbers = [];
     let gameInitialized = false;
     let lastSpinResults = [];
-    let lastWinner = null;
+    let lastTotalBetsCount = 0;
 
     const balanceEl = document.getElementById('balance');
     const totalBetEl = document.getElementById('totalBet');
@@ -641,71 +230,57 @@
         return n.toString();
     }
 
-    // ================= ورود و WebSocket =================
     function doLogin() {
         const u = loginUser.value.trim();
         const p = loginPass.value.trim();
-        if (!u || !p) {
-            loginErr.textContent = 'نام کاربری و رمز را وارد کنید';
-            return;
-        }
-        currentUser = u;
-        myUsername = u;
+        if (!u || !p) { loginErr.textContent = 'نام کاربری و رمز را وارد کنید'; return; }
+        currentUser = u; myUsername = u;
         loginScreen.style.display = 'none';
-        if (!gameInitialized) {
-            gameInitialized = true;
-            buildGrid();
-            drawWheel(0);
-            render();
-            updateRoundId();
-        }
+        if (!gameInitialized) { gameInitialized = true; buildGrid(); drawWheel(0); render(); updateRoundId(); }
         connectWebSocket(u);
     }
 
     function connectWebSocket(username) {
         const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
         ws = new WebSocket(protocol + '//' + location.host + '/ws');
-
-        ws.onopen = () => {
-            ws.send(JSON.stringify({ type: 'login', username }));
-        };
-
+        ws.onopen = () => { ws.send(JSON.stringify({ type: 'login', username })); };
         ws.onmessage = (event) => {
-            let data;
-            try { data = JSON.parse(event.data); } catch { return; }
+            let data; try { data = JSON.parse(event.data); } catch { return; }
             handleServerMessage(data);
         };
-
-        ws.onclose = () => {
-            showToast('اتصال قطع شد. صفحه را رفرش کن', 'lose');
-        };
+        ws.onclose = () => { showToast('اتصال قطع شد. صفحه را رفرش کن', 'lose'); };
     }
 
     function handleServerMessage(data) {
         if (data.type === 'welcome') {
-            balance = data.balance;
-            liveCountEl.textContent = data.usersOnline;
-            wheelStatus.textContent = 'شرط باز است';
-            render();
+            balance = data.balance; liveCountEl.textContent = data.usersOnline;
+            wheelStatus.textContent = 'شرط باز است'; render();
         } else if (data.type === 'balance') {
-            balance = data.balance;
-            render();
+            balance = data.balance; render();
         } else if (data.type === 'state') {
             liveCountEl.textContent = data.usersOnline;
-            document.getElementById('bettorCount').textContent = '👤 ' + data.bettorsCount + ' نفر';
-            // نمایش شرط‌های همه در پنل (فعلاً جمع کل)
             const total = data.totalBet || 0;
-            document.getElementById('panelTotal').textContent = '💎 ' + formatNum(total);
             if (data.bets && data.bets.length > 0) {
-                const uniqueUsers = [...new Set(data.bets.map(b => b.username))];
-                let html = `<div class="panel-head"><span>👤 ${uniqueUsers.length} نفر</span><span>💎 ${formatNum(total)}</span></div>`;
-                data.bets.slice(-8).forEach(b => {
-                    html += `<div class="bet-item"><span>${b.id} <span class="bet-user">(${b.username})</span></span><span class="bet-amount">${formatNum(b.amount)}</span></div>`;
+                let html = `<div class="panel-head"><span>👤 ${data.bettorsCount} نفر</span><span>💎 ${formatNum(total)}</span></div>`;
+                data.bets.slice(-10).forEach(b => {
+                    let name = b.id;
+                    if (!isNaN(b.id)) name = 'عدد ' + b.id;
+                    else if (b.id === 'red') name = 'قرمز';
+                    else if (b.id === 'black') name = 'مشکی';
+                    else if (b.id === 'even') name = 'زوج';
+                    else if (b.id === 'odd') name = 'فرد';
+                    else if (b.id === '1-12') name = '1 تا 12';
+                    else if (b.id === '13-24') name = '13 تا 24';
+                    else if (b.id === '25-36') name = '25 تا 36';
+                    else if (b.id === '1-18') name = '1 تا 18';
+                    else if (b.id === '19-36') name = '19 تا 36';
+                    html += `<div class="bet-item"><span>${name} <span class="bet-user">(${b.username})</span></span><span class="bet-amount">${formatNum(b.amount)}</span></div>`;
                 });
                 betsPanel.innerHTML = html;
             } else {
                 betsPanel.innerHTML = `<div class="panel-head"><span>👤 0 نفر</span><span>💎 0</span></div><div class="empty-bets">شرطی ثبت نشده</div>`;
             }
+            totalBetEl.textContent = formatNum(totalBet()) + ' 💎';
         } else if (data.type === 'timer') {
             roundTime = data.value;
             if (!spinning) {
@@ -715,22 +290,18 @@
                 footerSub.textContent = `شرط‌ها تا ۰۰:${s} باز است`;
             }
         } else if (data.type === 'spin_start') {
-            spinning = true;
-            betLocked = false;
-            timerEl.textContent = 'می‌چرخه..';
-            wheelStatus.textContent = '';
-            timerBanner.textContent = '🎲 در حال چرخش...';
-            render();
+            spinning = true; betLocked = false;
+            timerEl.textContent = 'می‌چرخه..'; wheelStatus.textContent = '';
+            timerBanner.textContent = '🎲 در حال چرخش...'; render();
         } else if (data.type === 'spin_result') {
-            lastWinner = data.winner;
             lastSpinResults = data.results || [];
+            lastTotalBetsCount = data.totalBetsCount || 0;
             animateSpin(data.winner);
         } else if (data.type === 'error') {
             showToast(data.message, 'lose');
         }
     }
 
-    // ================= منطق شرط =================
     function buildGrid() {
         const rows = [
             [3,6,9,12,15,18,21,24,27,30,33,36],
@@ -741,54 +312,33 @@
             row.forEach(num => {
                 const btn = document.createElement('button');
                 btn.className = 'cell ' + (reds.has(num) ? 'red' : 'black');
-                btn.dataset.id = num;
-                btn.textContent = num;
+                btn.dataset.id = num; btn.textContent = num;
                 btn.onclick = () => addPending(num.toString());
                 grid.appendChild(btn);
             });
         });
-
-        document.querySelectorAll('.out-cell').forEach(btn => {
-            btn.onclick = () => addPending(btn.dataset.id);
-        });
-
+        document.querySelectorAll('.out-cell').forEach(btn => { btn.onclick = () => addPending(btn.dataset.id); });
         const zeroBtn = grid.querySelector('.cell.green');
         zeroBtn.onclick = () => addPending('0');
-
         document.querySelectorAll('.chip').forEach(c => {
             c.onclick = () => {
                 if (betLocked || spinning) return;
                 document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
                 c.classList.add('active');
-                if (c.dataset.val === 'max') {
-                    chip = Math.max(0, balance);
-                } else {
-                    chip = parseInt(c.dataset.val);
-                }
+                chip = (c.dataset.val === 'max') ? Math.max(0, balance) : parseInt(c.dataset.val);
                 updateChipInfo();
             };
         });
         updateChipInfo();
     }
 
-    function updateChipInfo() {
-        chipInfo.textContent = 'ژتون انتخابی: ' + formatNum(chip);
-    }
-
-    function totalBet() {
-        return Object.values(bets).reduce((sum, b) => sum + (b.amount || 0), 0);
-    }
-
-    function pendingTotal() {
-        return Object.values(pending).reduce((a,b) => a + b, 0);
-    }
+    function updateChipInfo() { chipInfo.textContent = 'ژتون انتخابی: ' + formatNum(chip); }
+    function totalBet() { return Object.values(bets).reduce((sum, b) => sum + (b.amount || 0), 0); }
+    function pendingTotal() { return Object.values(pending).reduce((a,b) => a + b, 0); }
 
     function addPending(id) {
         if (spinning || betLocked) return;
-        if (totalBet() + pendingTotal() + chip > balance) {
-            showToast('موجودی کافی نیست', 'lose');
-            return;
-        }
+        if (totalBet() + pendingTotal() + chip > balance) { showToast('موجودی کافی نیست', 'lose'); return; }
         pending[id] = (pending[id] || 0) + chip;
         pendingLog.push({ id, amount: chip });
         render();
@@ -797,117 +347,63 @@
     function undoPending() {
         if (spinning || betLocked || pendingLog.length === 0) return;
         const last = pendingLog.pop();
-        if (pending[last.id]) {
-            pending[last.id] -= last.amount;
-            if (pending[last.id] <= 0) delete pending[last.id];
-        }
+        if (pending[last.id]) { pending[last.id] -= last.amount; if (pending[last.id] <= 0) delete pending[last.id]; }
         render();
     }
 
     function clearPending() {
         if (spinning || betLocked) return;
-        pending = {};
-        pendingLog = [];
-        render();
+        pending = {}; pendingLog = []; render();
     }
 
     function confirmBets() {
         if (spinning || betLocked || !ws || ws.readyState !== 1) return;
         const keys = Object.keys(pending);
         if (keys.length === 0) return;
-
         keys.forEach(id => {
-            ws.send(JSON.stringify({
-                type: 'bet',
-                betId: id,
-                amount: pending[id]
-            }));
-            // برای نمایش محلی
+            ws.send(JSON.stringify({ type: 'bet', betId: id, amount: pending[id] }));
             bets[id] = { amount: (bets[id]?.amount || 0) + pending[id], user: currentUser };
         });
-
-        pending = {};
-        pendingLog = [];
-        betLocked = true;
-        render();
+        pending = {}; pendingLog = []; betLocked = true; render();
     }
 
     function render() {
         const t = totalBet();
         balanceEl.textContent = balance.toLocaleString();
         totalBetEl.textContent = formatNum(t) + ' 💎';
-
         document.querySelectorAll('.cell, .out-cell').forEach(el => {
             const id = el.dataset.id;
             el.classList.remove('bet-on', 'selected');
-            const old = el.querySelector('.badge');
-            if (old) old.remove();
+            const old = el.querySelector('.badge'); if (old) old.remove();
             if (bets[id]) {
                 el.classList.add('bet-on');
-                const b = document.createElement('div');
-                b.className = 'badge';
-                b.textContent = formatNum(bets[id].amount);
-                el.appendChild(b);
+                const b = document.createElement('div'); b.className = 'badge'; b.textContent = formatNum(bets[id].amount); el.appendChild(b);
             }
             if (pending[id]) {
                 el.classList.add('selected');
-                const b2 = document.createElement('div');
-                b2.className = 'badge';
-                b2.style.backgroundColor = '#fff';
-                b2.textContent = formatNum(pending[id]);
-                el.appendChild(b2);
+                const b2 = document.createElement('div'); b2.className = 'badge'; b2.style.backgroundColor = '#fff'; b2.textContent = formatNum(pending[id]); el.appendChild(b2);
             }
         });
-
-        const hasPending = Object.keys(pending).length > 0;
-        confirmBtn.disabled = !hasPending || spinning || betLocked;
+        confirmBtn.disabled = !(Object.keys(pending).length > 0) || spinning || betLocked;
     }
 
-    // ================= گرافیک گردونه =================
     const canvas = document.getElementById('wheel');
     const ctx = canvas.getContext('2d');
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const r = canvas.width / 2 - 6;
+    const cx = canvas.width / 2, cy = canvas.height / 2, r = canvas.width / 2 - 6;
     let rotation = 0;
 
     function drawWheel(rot) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const slice = (2 * Math.PI) / 37;
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-        ctx.strokeStyle = '#c9a24b';
-        ctx.lineWidth = 8;
-        ctx.stroke();
-
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.strokeStyle = '#c9a24b'; ctx.lineWidth = 8; ctx.stroke();
         wheelOrder.forEach((num, i) => {
-            const start = rot - Math.PI / 2 - slice / 2 + i * slice;
-            const end = start + slice;
-
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.arc(cx, cy, r - 4, start, end);
-            ctx.closePath();
-
-            if (num === 0) ctx.fillStyle = '#1d7a3c';
-            else if (reds.has(num)) ctx.fillStyle = '#b82828';
-            else ctx.fillStyle = '#1a1a1a';
-            ctx.fill();
-
-            ctx.strokeStyle = '#c9a24b';
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(start + slice / 2 + Math.PI / 2);
-            ctx.fillStyle = '#fff';
-            ctx.font = 'bold 13px Arial, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(String(num), 0, -(r - 18));
-            ctx.restore();
+            const start = rot - Math.PI / 2 - slice / 2 + i * slice, end = start + slice;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r - 4, start, end); ctx.closePath();
+            ctx.fillStyle = (num === 0) ? '#1d7a3c' : (reds.has(num) ? '#b82828' : '#1a1a1a');
+            ctx.fill(); ctx.strokeStyle = '#c9a24b'; ctx.lineWidth = 1; ctx.stroke();
+            ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + slice / 2 + Math.PI / 2);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(num), 0, -(r - 18)); ctx.restore();
         });
     }
 
@@ -919,9 +415,7 @@
         const startRot = rotation;
         let finalRot = extraSpins + targetOffset;
         while (finalRot < startRot + extraSpins) finalRot += 2 * Math.PI;
-
-        const duration = 4000;
-        const t0 = performance.now();
+        const duration = 4000, t0 = performance.now();
 
         function anim(now) {
             const p = Math.min((now - t0) / duration, 1);
@@ -931,21 +425,16 @@
             if (p < 1) requestAnimationFrame(anim);
             else {
                 rotation = finalRot % (2 * Math.PI);
-                spinning = false;
-                wheelStatus.textContent = 'شرط باز است';
-                bets = {};
-                render();
-
-                // افزودن به تاریخچه
-                historyNumbers.push(winner);
-                if (historyNumbers.length > 20) historyNumbers.shift();
+                spinning = false; wheelStatus.textContent = 'شرط باز است';
+                bets = {}; render();
+                historyNumbers.push(winner); if (historyNumbers.length > 20) historyNumbers.shift();
                 renderHistory();
-
-                const myResult = lastSpinResults.find(r => r.username === myUsername);
-                if (myResult) {
-                    showToast(`🎉 برنده شدی! ${formatNum(myResult.win)} 💎 (عدد ${winner})`, 'win');
+                if (lastTotalBetsCount === 0) {
+                    showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
                 } else {
-                    showToast(`😔 باختی! (عدد ${winner} آمد)`, 'lose');
+                    const myResult = lastSpinResults.find(r => r.username === myUsername);
+                    if (myResult) showToast(`🎉 برنده شدی! ${formatNum(myResult.win)} 💎 (عدد ${winner})`, 'win');
+                    else showToast(`😔 باختی! (عدد ${winner} آمد)`, 'lose');
                 }
             }
         }
@@ -966,23 +455,15 @@
     function updateRoundId() {
         const now = new Date();
         const secondsToday = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-        const rn = Math.floor(secondsToday / 19);
-        roundIdEl.textContent = 'راند #' + rn.toLocaleString();
+        roundIdEl.textContent = 'راند #' + Math.floor(secondsToday / 19).toLocaleString();
     }
     setInterval(updateRoundId, 1000);
 
     function showToast(msg, type = 'win') {
         toast.textContent = msg;
-        if (type === 'lose') {
-            toast.style.backgroundColor = '#b82828';
-            toast.style.border = '1px solid #ff8a8a';
-        } else if (type === 'neutral') {
-            toast.style.backgroundColor = '#6b5a1f';
-            toast.style.border = '1px solid #e5b85b';
-        } else {
-            toast.style.backgroundColor = '#1d7a3c';
-            toast.style.border = '1px solid #7fe0a0';
-        }
+        if (type === 'lose') { toast.style.backgroundColor = '#b82828'; toast.style.border = '1px solid #ff8a8a'; }
+        else if (type === 'neutral') { toast.style.backgroundColor = '#6b5a1f'; toast.style.border = '1px solid #e5b85b'; }
+        else { toast.style.backgroundColor = '#1d7a3c'; toast.style.border = '1px solid #7fe0a0'; }
         toast.style.display = 'block';
         setTimeout(() => toast.style.display = 'none', 2800);
     }
