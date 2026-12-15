@@ -435,7 +435,6 @@
         });
     }
 
-    // نمایش برگشتی کل هر بازیکن از این راند: اگر برگشتی > 0 => +X سبز، وگرنه 0 قرمز
     function resultColorAndText(returned) {
         if (returned > 0) return { color: '#2ecc71', text: '+' + formatNum(returned) };
         return { color: '#e74c3c', text: '0' };
