@@ -1,4 +1,3 @@
-// سرور رولت لایو با Durable Object (SQLite)
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -15,14 +14,13 @@ export class RouletteRoom {
   constructor(state, env) {
     this.state = state;
     this.env = env;
-    this.sessions = new Map(); // username -> ws
-    this.users = new Map();    // username -> { balance }
-    this.bets = [];            // [{ username, id, amount }]
+    this.sessions = new Map();
+    this.users = new Map();
+    this.bets = [];
     this.timer = 15;
     this.spinning = false;
     this.roundActive = false;
     this.timerInterval = null;
-
     this.state.blockConcurrencyWhile(async () => {
       const saved = await this.state.storage.get('users');
       if (saved) this.users = new Map(Object.entries(saved));
@@ -34,8 +32,9 @@ export class RouletteRoom {
   }
 
   async fetch(request) {
-    const upgrade = request.headers.get('Upgrade');
-    if (upgrade !== 'websocket') return new Response('Expected WebSocket', { status: 426 });
+    if (request.headers.get('Upgrade') !== 'websocket') {
+      return new Response('Expected WebSocket', { status: 426 });
+    }
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     this.state.acceptWebSocket(server);
@@ -46,24 +45,19 @@ export class RouletteRoom {
     let data;
     try { data = JSON.parse(message); } catch { return; }
 
-    // اولین پیام = لاگین
     if (!ws._username) {
       if (data.type === 'login' && data.username) {
-        const username = data.username;
-        ws._username = username;
-        this.sessions.set(username, ws);
-
-        if (!this.users.has(username)) {
-          this.users.set(username, { balance: 10000 });
+        ws._username = data.username;
+        this.sessions.set(data.username, ws);
+        if (!this.users.has(data.username)) {
+          this.users.set(data.username, { balance: 10000 });
           await this.saveUsers();
         }
-
         ws.send(JSON.stringify({
           type: 'welcome',
-          balance: this.users.get(username).balance,
+          balance: this.users.get(data.username).balance,
           usersOnline: this.sessions.size
         }));
-
         this.startRound();
         this.broadcastState();
       }
@@ -76,15 +70,11 @@ export class RouletteRoom {
       if (this.spinning) return;
       const amount = Math.floor(Number(data.amount));
       if (!amount || amount <= 0) return;
-
       const user = this.users.get(username);
       if (!user) return;
 
-      const currentBets = this.bets
-        .filter(b => b.username === username)
-        .reduce((s, b) => s + b.amount, 0);
-
-      if (user.balance < currentBets + amount) {
+      const current = this.bets.filter(b => b.username === username).reduce((s, b) => s + b.amount, 0);
+      if (user.balance < current + amount) {
         ws.send(JSON.stringify({ type: 'error', message: 'موجودی کافی نیست' }));
         return;
       }
@@ -92,7 +82,6 @@ export class RouletteRoom {
       this.bets.push({ username, id: String(data.betId), amount });
       user.balance -= amount;
       await this.saveUsers();
-
       ws.send(JSON.stringify({ type: 'balance', balance: user.balance }));
       this.broadcastState();
     }
@@ -157,6 +146,7 @@ export class RouletteRoom {
     const winner = Math.floor(Math.random() * 37);
     const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
     const results = [];
+    const hadBets = this.bets.length > 0;
 
     for (const bet of this.bets) {
       let mult = 0;
@@ -186,6 +176,7 @@ export class RouletteRoom {
       type: 'spin_result',
       winner,
       results,
+      hadBets,
       usersOnline: this.sessions.size
     });
 
