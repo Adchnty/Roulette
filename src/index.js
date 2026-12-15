@@ -21,6 +21,7 @@ export class RouletteRoom {
     this.spinning = false;
     this.roundActive = false;
     this.timerInterval = null;
+
     this.state.blockConcurrencyWhile(async () => {
       const saved = await this.state.storage.get('users');
       if (saved) this.users = new Map(Object.entries(saved));
@@ -141,14 +142,16 @@ export class RouletteRoom {
 
   async spin() {
     this.spinning = true;
+    const currentBets = [...this.bets];
+    const hadBets = currentBets.length > 0;
+
     this.broadcast({ type: 'spin_start' });
 
     const winner = Math.floor(Math.random() * 37);
     const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
     const results = [];
-    const hadBets = this.bets.length > 0;
 
-    for (const bet of this.bets) {
+    for (const bet of currentBets) {
       let mult = 0;
       if (bet.id === winner.toString()) mult = 36;
       else if (bet.id === 'red' && reds.has(winner)) mult = 2;
@@ -185,8 +188,9 @@ export class RouletteRoom {
       if (u) ws.send(JSON.stringify({ type: 'balance', balance: u.balance }));
     }
 
-    this.spinning = false;
+    // پاک کردن شرط‌ها بعد از ارسال نتیجه
     this.bets = [];
+    this.spinning = false;
     this.broadcastState();
 
     setTimeout(() => {
