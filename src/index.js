@@ -1,27 +1,24 @@
-// سرور رولت لایو با Durable Object (ذخیره‌سازی SQLite برای پلن رایگان)
+// سرور رولت لایو با Durable Object (SQLite)
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // مسیر WebSocket → به اتاق اصلی وصل می‌شه
     if (url.pathname === '/ws') {
       const id = env.ROULETTE_ROOM.idFromName('main-room');
       const room = env.ROULETTE_ROOM.get(id);
       return room.fetch(request);
     }
 
-    // بقیه درخواست‌ها → فایل‌های استاتیک (index.html)
     return env.ASSETS.fetch(request);
   }
 };
 
-// ================== اتاق رولت ==================
 export class RouletteRoom {
   constructor(state, env) {
     this.state = state;
     this.env = env;
-    this.sessions = new Map(); // sessionId -> { ws, username }
+    this.sessions = new Map(); // username -> ws
     this.users = new Map();    // username -> { balance }
     this.bets = [];            // [{ username, id, amount }]
     this.timer = 15;
@@ -29,7 +26,6 @@ export class RouletteRoom {
     this.roundActive = false;
     this.timerInterval = null;
 
-    // بارگذاری اطلاعات کاربران از حافظه‌ی دائمی
     this.state.blockConcurrencyWhile(async () => {
       const saved = await this.state.storage.get('users');
       if (saved) {
@@ -55,7 +51,6 @@ export class RouletteRoom {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  // وقتی پیام از کلاینت می‌آد
   async webSocketMessage(ws, message) {
     let data;
     try {
@@ -64,71 +59,74 @@ export class RouletteRoom {
       return;
     }
 
-    const session = ws._session;
-    if (!session) {
-      // اولین پیام باید login باشه
+    // اولین پیام: ورود کاربر
+    if (!ws._username) {
       if (data.type === 'login' && data.username) {
-        ws._session = { username: data.username };
-        this.sessions.set(data.username, ws);
+        const username = data.username;
+        ws._username = username;
+        this.sessions.set(username, ws);
 
-        // اگه کاربر جدید باشه، ۱۰۰۰۰ موجودی اولیه
-        if (!this.users.has(data.username)) {
-          this.users.set(data.username, { balance: 10000 });
+        if (!this.users.has(username)) {
+          this.users.set(username, { balance: 10000 });
           await this.saveUsers();
         }
 
         ws.send(JSON.stringify({
           type: 'welcome',
-          balance: this.users.get(data.username).balance,
-          usersOnline: this.sessions.size,
-          history: []
+          balance: this.users.get(username).balance,
+          usersOnline: this.sessions.size
         }));
 
-        // شروع تایمر اگه فعال نیست
         this.startRound();
+        this.broadcastState();
       }
       return;
     }
 
-    const username = ws._session.username;
+    const username = ws._username;
 
     if (data.type === 'bet') {
       if (this.spinning) return;
-      // اعتبارسنجی: مبلغ شرط نباید از موجودی بیشتر باشه
+      const amount = Math.floor(Number(data.amount));
+      if (!amount || amount <= 0) return;
+
       const user = this.users.get(username);
-      const currentBets = this.bets.filter(b => b.username === username).reduce((s, b) => s + b.amount, 0);
-      if (user.balance < currentBets + data.amount) {
+      if (!user) return;
+
+      const currentBets = this.bets
+        .filter(b => b.username === username)
+        .reduce((s, b) => s + b.amount, 0);
+
+      if (user.balance < currentBets + amount) {
         ws.send(JSON.stringify({ type: 'error', message: 'موجودی کافی نیست' }));
         return;
       }
-      // ثبت شرط
-      this.bets.push({ username, id: data.betId, amount: data.amount });
-      // کم کردن از موجودی و ذخیره
-      user.balance -= data.amount;
-      await this.saveUsers();
-      ws.send(JSON.stringify({ type: 'balance', balance: user.balance }));
 
-      // به همه اعلام کن شرط‌ها عوض شد
+      this.bets.push({ username, id: String(data.betId), amount });
+      user.balance -= amount;
+      await this.saveUsers();
+
+      ws.send(JSON.stringify({ type: 'balance', balance: user.balance }));
       this.broadcastState();
     }
   }
 
   async webSocketClose(ws) {
-    const session = ws._session;
-    if (session) {
-      this.sessions.delete(session.username);
+    const username = ws._username;
+    if (username) {
+      this.sessions.delete(username);
       this.broadcastState();
     }
   }
 
   async webSocketError(ws) {
-    const session = ws._session;
-    if (session) {
-      this.sessions.delete(session.username);
+    const username = ws._username;
+    if (username) {
+      this.sessions.delete(username);
+      this.broadcastState();
     }
   }
 
-  // ارسال پیام به همه
   broadcast(obj) {
     const msg = JSON.stringify(obj);
     for (const ws of this.sessions.values()) {
@@ -140,12 +138,14 @@ export class RouletteRoom {
 
   broadcastState() {
     const totalBet = this.bets.reduce((s, b) => s + b.amount, 0);
+    const bettors = new Set(this.bets.map(b => b.username)).size;
+
     this.broadcast({
       type: 'state',
       usersOnline: this.sessions.size,
-      bettorsCount: new Set(this.bets.map(b => b.username)).size,
+      bettorsCount: bettors,
       totalBet,
-      bets: this.bets.map(b => ({ username: b.username, id: b.id, amount: b.amount }))
+      bets: this.bets
     });
   }
 
@@ -174,11 +174,9 @@ export class RouletteRoom {
     this.spinning = true;
     this.broadcast({ type: 'spin_start' });
 
-    // یه عدد تصادفی بین 0 تا 36
     const winner = Math.floor(Math.random() * 37);
     const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 
-    // محاسبه‌ی برد
     const results = [];
     for (const bet of this.bets) {
       let mult = 0;
@@ -204,7 +202,6 @@ export class RouletteRoom {
 
     await this.saveUsers();
 
-    // به همه اعلام کن عدد چیه و بردها چی بود
     this.broadcast({
       type: 'spin_result',
       winner,
@@ -212,7 +209,6 @@ export class RouletteRoom {
       usersOnline: this.sessions.size
     });
 
-    // به هر کاربر موجودی جدیدش رو بفرست
     for (const [username, ws] of this.sessions.entries()) {
       const u = this.users.get(username);
       if (u) {
@@ -222,8 +218,8 @@ export class RouletteRoom {
 
     this.spinning = false;
     this.bets = [];
+    this.broadcastState();
 
-    // شروع راند جدید
     setTimeout(() => {
       this.roundActive = false;
       this.startRound();
