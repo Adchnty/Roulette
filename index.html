@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -436,11 +435,10 @@
         });
     }
 
-    // تعیین رنگ بر اساس سود خالص
-    function resultColorAndText(net) {
-        if (net > 0) return { color: '#2ecc71', text: '+' + formatNum(net) };
-        if (net === 0) return { color: '#e74c3c', text: '0' };
-        return { color: '#e74c3c', text: formatNum(net) };
+    // نمایش برگشتی کل هر بازیکن از این راند: اگر برگشتی > 0 => +X سبز، وگرنه 0 قرمز
+    function resultColorAndText(returned) {
+        if (returned > 0) return { color: '#2ecc71', text: '+' + formatNum(returned) };
+        return { color: '#e74c3c', text: '0' };
     }
 
     function showResultPanel(winner) {
@@ -456,7 +454,7 @@
         } else {
             let html = `<div class="panel-head"><span>نتیجه راند</span><span>عدد ${winner}</span></div>`;
             lastPlayerResults.forEach(pr => {
-                const { color, text } = resultColorAndText(pr.net);
+                const { color, text } = resultColorAndText(pr.returned);
                 html += `<div class="bet-item" style="border-right-color:${color}"><span>${pr.username}</span><span class="bet-amount" style="color:${color}">${text}</span></div>`;
             });
             betsPanel.innerHTML = html;
