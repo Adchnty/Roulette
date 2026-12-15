@@ -202,7 +202,7 @@
     let historyNumbers = [];
     let gameInitialized = false;
     let lastSpinResults = [];
-    let lastTotalBetsCount = 0;
+    let lastHadBets = false;
 
     const balanceEl = document.getElementById('balance');
     const totalBetEl = document.getElementById('totalBet');
@@ -295,7 +295,7 @@
             timerBanner.textContent = '🎲 در حال چرخش...'; render();
         } else if (data.type === 'spin_result') {
             lastSpinResults = data.results || [];
-            lastTotalBetsCount = data.totalBetsCount || 0;
+            lastHadBets = !!data.hadBets;
             animateSpin(data.winner);
         } else if (data.type === 'error') {
             showToast(data.message, 'lose');
@@ -429,7 +429,7 @@
                 bets = {}; render();
                 historyNumbers.push(winner); if (historyNumbers.length > 20) historyNumbers.shift();
                 renderHistory();
-                if (lastTotalBetsCount === 0) {
+                if (!lastHadBets) {
                     showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
                 } else {
                     const myResult = lastSpinResults.find(r => r.username === myUsername);
