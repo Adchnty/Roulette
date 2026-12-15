@@ -13,4 +13,4 @@ class_name = "RouletteRoom"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["RouletteRoom"]
+new_sqlite_classes = ["RouletteRoom"]
