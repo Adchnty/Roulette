@@ -1,15 +1,12 @@
 // سرور رولت لایو با Durable Object (SQLite)
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
     if (url.pathname === '/ws') {
       const id = env.ROULETTE_ROOM.idFromName('main-room');
       const room = env.ROULETTE_ROOM.get(id);
       return room.fetch(request);
     }
-
     return env.ASSETS.fetch(request);
   }
 };
@@ -28,9 +25,7 @@ export class RouletteRoom {
 
     this.state.blockConcurrencyWhile(async () => {
       const saved = await this.state.storage.get('users');
-      if (saved) {
-        this.users = new Map(Object.entries(saved));
-      }
+      if (saved) this.users = new Map(Object.entries(saved));
     });
   }
 
@@ -39,27 +34,19 @@ export class RouletteRoom {
   }
 
   async fetch(request) {
-    const upgradeHeader = request.headers.get('Upgrade');
-    if (upgradeHeader !== 'websocket') {
-      return new Response('Expected WebSocket', { status: 426 });
-    }
-
+    const upgrade = request.headers.get('Upgrade');
+    if (upgrade !== 'websocket') return new Response('Expected WebSocket', { status: 426 });
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
-
     this.state.acceptWebSocket(server);
     return new Response(null, { status: 101, webSocket: client });
   }
 
   async webSocketMessage(ws, message) {
     let data;
-    try {
-      data = JSON.parse(message);
-    } catch {
-      return;
-    }
+    try { data = JSON.parse(message); } catch { return; }
 
-    // اولین پیام: ورود کاربر
+    // اولین پیام = لاگین
     if (!ws._username) {
       if (data.type === 'login' && data.username) {
         const username = data.username;
@@ -112,17 +99,15 @@ export class RouletteRoom {
   }
 
   async webSocketClose(ws) {
-    const username = ws._username;
-    if (username) {
-      this.sessions.delete(username);
+    if (ws._username) {
+      this.sessions.delete(ws._username);
       this.broadcastState();
     }
   }
 
   async webSocketError(ws) {
-    const username = ws._username;
-    if (username) {
-      this.sessions.delete(username);
+    if (ws._username) {
+      this.sessions.delete(ws._username);
       this.broadcastState();
     }
   }
@@ -130,16 +115,13 @@ export class RouletteRoom {
   broadcast(obj) {
     const msg = JSON.stringify(obj);
     for (const ws of this.sessions.values()) {
-      try {
-        ws.send(msg);
-      } catch {}
+      try { ws.send(msg); } catch {}
     }
   }
 
   broadcastState() {
     const totalBet = this.bets.reduce((s, b) => s + b.amount, 0);
     const bettors = new Set(this.bets.map(b => b.username)).size;
-
     this.broadcast({
       type: 'state',
       usersOnline: this.sessions.size,
@@ -155,14 +137,12 @@ export class RouletteRoom {
     this.spinning = false;
     this.bets = [];
     this.timer = 15;
-
     this.broadcast({ type: 'timer', value: this.timer });
     this.broadcastState();
 
     this.timerInterval = setInterval(async () => {
       this.timer--;
       this.broadcast({ type: 'timer', value: this.timer });
-
       if (this.timer <= 0) {
         clearInterval(this.timerInterval);
         await this.spin();
@@ -176,8 +156,8 @@ export class RouletteRoom {
 
     const winner = Math.floor(Math.random() * 37);
     const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-
     const results = [];
+
     for (const bet of this.bets) {
       let mult = 0;
       if (bet.id === winner.toString()) mult = 36;
@@ -211,9 +191,7 @@ export class RouletteRoom {
 
     for (const [username, ws] of this.sessions.entries()) {
       const u = this.users.get(username);
-      if (u) {
-        ws.send(JSON.stringify({ type: 'balance', balance: u.balance }));
-      }
+      if (u) ws.send(JSON.stringify({ type: 'balance', balance: u.balance }));
     }
 
     this.spinning = false;
