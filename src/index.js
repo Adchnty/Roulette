@@ -14,9 +14,9 @@ export class RouletteRoom {
   constructor(state, env) {
     this.state = state;
     this.env = env;
-    this.sessions = new Map(); // username -> ws
-    this.users = new Map();    // username -> { balance }
-    this.bets = [];            // [{ username, id, amount }]
+    this.sessions = new Map();
+    this.users = new Map();
+    this.bets = [];
     this.timer = 15;
     this.spinning = false;
     this.roundActive = false;
@@ -150,14 +150,10 @@ export class RouletteRoom {
 
     const winner = Math.floor(Math.random() * 37);
     const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
-    const results = [];
-    const userNet = {};
 
-    // محاسبه سود/باخت خالص هر بازیکن
-    for (const bet of currentBets) {
-      if (!userNet[bet.username]) userNet[bet.username] = -0;
-      userNet[bet.username] -= bet.amount; // تمام شرط‌ها باخت اولیه حساب می‌شن
-    }
+    // خروجی هر بازیکن از این چرخش (۰ برای باخت، مبلغ کل برگشتی برای برد)
+    const userReturn = {};
+    bettedUsers.forEach(u => { userReturn[u] = 0; });
 
     for (const bet of currentBets) {
       let mult = 0;
@@ -174,26 +170,25 @@ export class RouletteRoom {
 
       if (mult > 0) {
         const user = this.users.get(bet.username);
-        const winAmount = bet.amount * mult;
+        const returnAmt = bet.amount * mult;
         if (user) {
-          user.balance += winAmount;
-          results.push({ username: bet.username, win: winAmount });
-          userNet[bet.username] += winAmount;
+          user.balance += returnAmt;
+          userReturn[bet.username] += returnAmt;
         }
       }
     }
 
     await this.saveUsers();
 
+    // نتایج نمایشی: هر بازیکن با مبلغ برگشتی از این چرخش
     const playerResults = bettedUsers.map(u => ({
       username: u,
-      net: userNet[u] || 0
+      returned: userReturn[u] || 0
     }));
 
     this.broadcast({
       type: 'spin_result',
       winner,
-      results,
       playerResults,
       hadBets,
       usersOnline: this.sessions.size
@@ -204,13 +199,14 @@ export class RouletteRoom {
       if (u) ws.send(JSON.stringify({ type: 'balance', balance: u.balance }));
     }
 
-    // شرط‌ها تا ۲ ثانیه بعد از پایان چرخش می‌مونن و بعد پاک می‌شن
+    // ۴ ثانیه انیمیشن + ۲ ثانیه نمایش نتیجه = ۶ ثانیه صبر
+    // بعد شرط‌ها پاک و راند جدید با تایمر ۱۵ ثانیه شروع می‌شود
     setTimeout(() => {
       this.bets = [];
       this.spinning = false;
       this.broadcastState();
       this.roundActive = false;
       this.startRound();
-    }, 6000); // ۴ ثانیه انیمیشن چرخش + ۲ ثانیه نمایش نتیجه
+    }, 6000);
   }
 }
