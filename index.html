@@ -232,6 +232,20 @@
         return n.toString();
     }
 
+    function betName(id) {
+        if (!isNaN(id)) return 'عدد ' + id;
+        if (id === 'red') return 'قرمز';
+        if (id === 'black') return 'مشکی';
+        if (id === 'even') return 'زوج';
+        if (id === 'odd') return 'فرد';
+        if (id === '1-12') return '1 تا 12';
+        if (id === '13-24') return '13 تا 24';
+        if (id === '25-36') return '25 تا 36';
+        if (id === '1-18') return '1 تا 18';
+        if (id === '19-36') return '19 تا 36';
+        return id;
+    }
+
     function doLogin() {
         const u = loginUser.value.trim();
         const p = loginPass.value.trim();
@@ -260,7 +274,6 @@
         } else if (data.type === 'balance') {
             balance = data.balance; render();
         } else if (data.type === 'round_start') {
-            // شروع راند جدید بعد از فاز نتیجه
             inResultPhase = false;
             spinning = false;
             betLocked = false;
@@ -268,23 +281,28 @@
             render();
         } else if (data.type === 'state') {
             liveCountEl.textContent = data.usersOnline;
-            if (inResultPhase || spinning) return; // در فاز چرخش یا نتیجه پنل رو دست نزن
+            if (inResultPhase || spinning) return;
             const total = data.totalBet || 0;
+
             if (data.bets && data.bets.length > 0) {
+                // گروه‌بندی شرط‌ها بر اساس کاربر
+                const byUser = {};
+                data.bets.forEach(b => {
+                    if (!byUser[b.username]) byUser[b.username] = { count: 0, total: 0, items: [] };
+                    byUser[b.username].count++;
+                    byUser[b.username].total += b.amount;
+                    byUser[b.username].items.push(b);
+                });
+
                 let html = `<div class="panel-head"><span>👤 ${data.bettorsCount} نفر</span><span>💎 ${formatNum(total)}</span></div>`;
-                data.bets.slice(-10).forEach(b => {
-                    let name = b.id;
-                    if (!isNaN(b.id)) name = 'عدد ' + b.id;
-                    else if (b.id === 'red') name = 'قرمز';
-                    else if (b.id === 'black') name = 'مشکی';
-                    else if (b.id === 'even') name = 'زوج';
-                    else if (b.id === 'odd') name = 'فرد';
-                    else if (b.id === '1-12') name = '1 تا 12';
-                    else if (b.id === '13-24') name = '13 تا 24';
-                    else if (b.id === '25-36') name = '25 تا 36';
-                    else if (b.id === '1-18') name = '1 تا 18';
-                    else if (b.id === '19-36') name = '19 تا 36';
-                    html += `<div class="bet-item"><span>${name} <span class="bet-user">(${b.username})</span></span><span class="bet-amount">${formatNum(b.amount)}</span></div>`;
+                Object.keys(byUser).forEach(u => {
+                    const info = byUser[u];
+                    if (info.count === 1) {
+                        const b = info.items[0];
+                        html += `<div class="bet-item"><span>${betName(b.id)} <span class="bet-user">(${u})</span></span><span class="bet-amount">${formatNum(b.amount)}</span></div>`;
+                    } else {
+                        html += `<div class="bet-item"><span>${info.count} شرط <span class="bet-user">(${u})</span></span><span class="bet-amount">${formatNum(info.total)}</span></div>`;
+                    }
                 });
                 betsPanel.innerHTML = html;
             } else {
@@ -420,7 +438,6 @@
 
     function showResultPanel(winner) {
         inResultPhase = true;
-        // توی فاز نتیجه، تایمر و بنر رو غیرفعال نشون بده
         timerEl.textContent = 'نتیجه';
         wheelStatus.textContent = '';
         timerBanner.textContent = `🎯 نتیجه راند: عدد ${winner} · ۲ ثانیه صبر...`;
@@ -440,11 +457,9 @@
             betsPanel.innerHTML = html;
         }
 
-        // بعد از ۲ ثانیه، پنل پاک می‌شه ولی تایمر جدید از سرور میاد
         setTimeout(() => {
             bets = {};
             render();
-            // در انتظار round_start از سرور می‌مونیم
         }, 2000);
     }
 
