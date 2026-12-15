@@ -1,0 +1,16 @@
+name = "roulette"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+[assets]
+directory = "./"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[durable_objects.bindings]]
+name = "ROULETTE_ROOM"
+class_name = "RouletteRoom"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["RouletteRoom"]
