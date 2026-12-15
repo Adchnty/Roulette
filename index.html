@@ -286,6 +286,7 @@
             if (!spinning) {
                 const s = roundTime < 10 ? '0' + roundTime : roundTime;
                 timerEl.textContent = `00:${s}`;
+                wheelStatus.textContent = 'شرط باز است';
                 timerBanner.textContent = `⏳ ${roundTime} ثانیه تا چرخش · شرط‌هایت را بگذار`;
                 footerSub.textContent = `شرط‌ها تا ۰۰:${s} باز است`;
             }
