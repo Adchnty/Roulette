@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -201,8 +202,9 @@
     let currentUser = null;
     let historyNumbers = [];
     let gameInitialized = false;
-    let lastSpinResults = [];
+    let lastPlayerResults = [];
     let lastHadBets = false;
+    let inResultPhase = false;
 
     const balanceEl = document.getElementById('balance');
     const totalBetEl = document.getElementById('totalBet');
@@ -223,9 +225,11 @@
     const loginErr = document.getElementById('loginErr');
 
     function formatNum(n) {
-        if (n >= 1000) {
-            const k = n / 1000;
-            return (Number.isInteger(k) ? k : k.toFixed(1)) + 'K';
+        const abs = Math.abs(n);
+        if (abs >= 1000) {
+            const k = abs / 1000;
+            const str = (Number.isInteger(k) ? k : k.toFixed(1)) + 'K';
+            return (n < 0 ? '-' : '') + str;
         }
         return n.toString();
     }
@@ -260,6 +264,8 @@
         } else if (data.type === 'state') {
             liveCountEl.textContent = data.usersOnline;
             const total = data.totalBet || 0;
+            if (inResultPhase) return; // در فاز نمایش نتیجه، پنل دست نخوره
+
             if (data.bets && data.bets.length > 0) {
                 let html = `<div class="panel-head"><span>👤 ${data.bettorsCount} نفر</span><span>💎 ${formatNum(total)}</span></div>`;
                 data.bets.slice(-10).forEach(b => {
@@ -283,7 +289,7 @@
             totalBetEl.textContent = formatNum(totalBet()) + ' 💎';
         } else if (data.type === 'timer') {
             roundTime = data.value;
-            if (!spinning) {
+            if (!spinning && !inResultPhase) {
                 const s = roundTime < 10 ? '0' + roundTime : roundTime;
                 timerEl.textContent = `00:${s}`;
                 wheelStatus.textContent = 'شرط باز است';
@@ -291,11 +297,11 @@
                 footerSub.textContent = `شرط‌ها تا ۰۰:${s} باز است`;
             }
         } else if (data.type === 'spin_start') {
-            spinning = true; betLocked = false;
+            spinning = true; betLocked = false; inResultPhase = false;
             timerEl.textContent = 'می‌چرخه..'; wheelStatus.textContent = '';
             timerBanner.textContent = '🎲 در حال چرخش...'; render();
         } else if (data.type === 'spin_result') {
-            lastSpinResults = data.results || [];
+            lastPlayerResults = data.playerResults || [];
             lastHadBets = !!data.hadBets;
             animateSpin(data.winner);
         } else if (data.type === 'error') {
@@ -323,7 +329,7 @@
         zeroBtn.onclick = () => addPending('0');
         document.querySelectorAll('.chip').forEach(c => {
             c.onclick = () => {
-                if (betLocked || spinning) return;
+                if (betLocked || spinning || inResultPhase) return;
                 document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
                 c.classList.add('active');
                 chip = (c.dataset.val === 'max') ? Math.max(0, balance) : parseInt(c.dataset.val);
@@ -338,7 +344,7 @@
     function pendingTotal() { return Object.values(pending).reduce((a,b) => a + b, 0); }
 
     function addPending(id) {
-        if (spinning || betLocked) return;
+        if (spinning || betLocked || inResultPhase) return;
         if (totalBet() + pendingTotal() + chip > balance) { showToast('موجودی کافی نیست', 'lose'); return; }
         pending[id] = (pending[id] || 0) + chip;
         pendingLog.push({ id, amount: chip });
@@ -346,19 +352,19 @@
     }
 
     function undoPending() {
-        if (spinning || betLocked || pendingLog.length === 0) return;
+        if (spinning || betLocked || inResultPhase || pendingLog.length === 0) return;
         const last = pendingLog.pop();
         if (pending[last.id]) { pending[last.id] -= last.amount; if (pending[last.id] <= 0) delete pending[last.id]; }
         render();
     }
 
     function clearPending() {
-        if (spinning || betLocked) return;
+        if (spinning || betLocked || inResultPhase) return;
         pending = {}; pendingLog = []; render();
     }
 
     function confirmBets() {
-        if (spinning || betLocked || !ws || ws.readyState !== 1) return;
+        if (spinning || betLocked || inResultPhase || !ws || ws.readyState !== 1) return;
         const keys = Object.keys(pending);
         if (keys.length === 0) return;
         keys.forEach(id => {
@@ -385,7 +391,7 @@
                 const b2 = document.createElement('div'); b2.className = 'badge'; b2.style.backgroundColor = '#fff'; b2.textContent = formatNum(pending[id]); el.appendChild(b2);
             }
         });
-        confirmBtn.disabled = !(Object.keys(pending).length > 0) || spinning || betLocked;
+        confirmBtn.disabled = !(Object.keys(pending).length > 0) || spinning || betLocked || inResultPhase;
     }
 
     const canvas = document.getElementById('wheel');
@@ -408,6 +414,29 @@
         });
     }
 
+    function showResultPanel(winner) {
+        inResultPhase = true;
+        // نمایش نتیجه هر بازیکن در پنل شرط‌ها
+        if (!lastHadBets || lastPlayerResults.length === 0) {
+            betsPanel.innerHTML = `<div class="panel-head"><span>👤 0 نفر</span><span>💎 0</span></div><div class="empty-bets">هیچ شرطی بسته نشد</div>`;
+        } else {
+            let html = `<div class="panel-head"><span>نتیجه راند</span><span>عدد ${winner}</span></div>`;
+            lastPlayerResults.forEach(pr => {
+                const win = pr.net > 0;
+                const color = win ? '#2ecc71' : '#e74c3c';
+                const text = win ? '+' + formatNum(pr.net) : (pr.net === 0 ? '0' : formatNum(pr.net));
+                html += `<div class="bet-item" style="border-right-color:${color}"><span>${pr.username}</span><span class="bet-amount" style="color:${color}">${text}</span></div>`;
+            });
+            betsPanel.innerHTML = html;
+        }
+        // بعد از ۲ ثانیه پنل به حالت عادی برمی‌گرده
+        setTimeout(() => {
+            inResultPhase = false;
+            bets = {};
+            render();
+        }, 2000);
+    }
+
     function animateSpin(winner) {
         const winIndex = wheelOrder.indexOf(winner);
         const slice = (2 * Math.PI) / 37;
@@ -427,15 +456,22 @@
             else {
                 rotation = finalRot % (2 * Math.PI);
                 spinning = false; wheelStatus.textContent = 'شرط باز است';
-                bets = {}; render();
                 historyNumbers.push(winner); if (historyNumbers.length > 20) historyNumbers.shift();
                 renderHistory();
+                // نمایش نتیجه در پنل
+                showResultPanel(winner);
                 if (!lastHadBets) {
                     showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
                 } else {
-                    const myResult = lastSpinResults.find(r => r.username === myUsername);
-                    if (myResult) showToast(`🎉 برنده شدی! ${formatNum(myResult.win)} 💎 (عدد ${winner})`, 'win');
-                    else showToast(`😔 باختی! (عدد ${winner} آمد)`, 'lose');
+                    const myResult = lastPlayerResults.find(r => r.username === myUsername);
+                    if (myResult && myResult.net > 0) {
+                        showToast(`🎉 برنده شدی! +${formatNum(myResult.net)} 💎 (عدد ${winner})`, 'win');
+                    } else if (myResult) {
+                        showToast(`😔 باختی! (عدد ${winner} آمد)`, 'lose');
+                    } else {
+                        // این بازیکن شرطی نداشته
+                        showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
+                    }
                 }
             }
         }
