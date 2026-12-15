@@ -124,7 +124,7 @@
             <div class="pointer"></div>
             <canvas id="wheel" width="300" height="300"></canvas>
             <div class="wheel-center">
-                <div class="t" id="timer">00:15</div>
+                <div class="t" id="timer">--:--</div>
                 <div class="s" id="wheelStatus">در انتظار اتصال</div>
             </div>
         </div>
@@ -259,9 +259,16 @@
             wheelStatus.textContent = 'شرط باز است'; render();
         } else if (data.type === 'balance') {
             balance = data.balance; render();
+        } else if (data.type === 'round_start') {
+            // شروع راند جدید بعد از فاز نتیجه
+            inResultPhase = false;
+            spinning = false;
+            betLocked = false;
+            bets = {};
+            render();
         } else if (data.type === 'state') {
             liveCountEl.textContent = data.usersOnline;
-            if (inResultPhase) return;
+            if (inResultPhase || spinning) return; // در فاز چرخش یا نتیجه پنل رو دست نزن
             const total = data.totalBet || 0;
             if (data.bets && data.bets.length > 0) {
                 let html = `<div class="panel-head"><span>👤 ${data.bettorsCount} نفر</span><span>💎 ${formatNum(total)}</span></div>`;
@@ -413,6 +420,13 @@
 
     function showResultPanel(winner) {
         inResultPhase = true;
+        // توی فاز نتیجه، تایمر و بنر رو غیرفعال نشون بده
+        timerEl.textContent = 'نتیجه';
+        wheelStatus.textContent = '';
+        timerBanner.textContent = `🎯 نتیجه راند: عدد ${winner} · ۲ ثانیه صبر...`;
+        footerSub.textContent = 'نمایش نتیجه...';
+        render();
+
         if (!lastHadBets || lastPlayerResults.length === 0) {
             betsPanel.innerHTML = `<div class="panel-head"><span>👤 0 نفر</span><span>💎 0</span></div><div class="empty-bets">هیچ شرطی بسته نشد</div>`;
         } else {
@@ -425,11 +439,12 @@
             });
             betsPanel.innerHTML = html;
         }
-        // بعد از ۲ ثانیه پاک کردن پنل و آماده‌سازی برای راند بعد
+
+        // بعد از ۲ ثانیه، پنل پاک می‌شه ولی تایمر جدید از سرور میاد
         setTimeout(() => {
-            inResultPhase = false;
             bets = {};
             render();
+            // در انتظار round_start از سرور می‌مونیم
         }, 2000);
     }
 
@@ -451,7 +466,7 @@
             if (p < 1) requestAnimationFrame(anim);
             else {
                 rotation = finalRot % (2 * Math.PI);
-                spinning = false; wheelStatus.textContent = 'شرط باز است';
+                spinning = false;
                 historyNumbers.push(winner); if (historyNumbers.length > 20) historyNumbers.shift();
                 renderHistory();
                 showResultPanel(winner);
