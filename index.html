@@ -23,20 +23,67 @@
     .black { background-color: #1a1a1a; border: 1px solid #333; }
     .green { background-color: #1d7a3c; }
     .history .last { border: 2px solid #e5b85b; }
-    .wheel-row { display: flex; gap: 6px; align-items: stretch; flex-shrink: 0; }
-    .bets-panel { flex: 1; background-color: #103021; border: 1px solid #2b5742; border-radius: 8px; padding: 5px; display: flex; flex-direction: column; gap: 4px; font-size: 0.68rem; max-height: 150px; overflow-y: auto; }
-    .wheel-box { position: relative; width: 150px; height: 150px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    canvas { width: 150px; height: 150px; }
-    .wheel-center { position: absolute; width: 66px; height: 66px; border-radius: 50%; background-color: #2b2110; border: 2px solid #c9a24b; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #e5b85b; }
-    .wheel-center .t { font-size: 0.82rem; font-weight: bold; }
-    .wheel-center .s { font-size: 0.46rem; color: #d1bf91; margin-top: 1px; }
-    .pointer { position: absolute; top: -3px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 11px solid #e5b85b; z-index: 2; }
+
+    /* ردیف گردونه و پنل شرط */
+    .wheel-row {
+        display: flex;
+        gap: 6px;
+        align-items: stretch;
+        flex-shrink: 0;
+        margin-top: 4px;
+        margin-bottom: 4px;
+    }
+    /* کادر شرط‌ها باریک‌تر شد */
+    .bets-panel {
+        flex: 1;
+        background-color: #103021;
+        border: 1px solid #2b5742;
+        border-radius: 8px;
+        padding: 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.68rem;
+        max-height: 175px;
+        overflow-y: auto;
+        min-width: 0;
+    }
+    /* گردونه بزرگ‌تر شد */
+    .wheel-box {
+        position: relative;
+        width: 175px;
+        height: 175px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    canvas { width: 175px; height: 175px; }
+    .wheel-center {
+        position: absolute;
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background-color: #2b2110;
+        border: 2px solid #c9a24b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #e5b85b;
+    }
+    .wheel-center .t { font-size: 0.9rem; font-weight: bold; }
+    .wheel-center .s { font-size: 0.5rem; color: #d1bf91; margin-top: 1px; }
+    .pointer { position: absolute; top: -4px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 13px solid #e5b85b; z-index: 2; }
+
     .panel-head { display: flex; justify-content: space-between; color: #a8c7b8; font-size: 0.62rem; padding-bottom: 3px; border-bottom: 1px solid #224a38; }
     .bet-item { display: flex; justify-content: space-between; align-items: center; background-color: #163d2c; border-radius: 5px; padding: 3px 6px; border-right: 2px solid #e5b85b; font-size: 0.65rem; gap: 4px; }
     .bet-user { color: #9ec2b0; font-size: 0.58rem; }
     .bet-amount { color: #e5b85b; font-weight: bold; font-size: 0.65rem; }
     .empty-bets { margin: auto; color: #5d806f; font-size: 0.68rem; }
-    .timer-banner { background-color: #133527; border: 1px solid #2e5c46; border-radius: 6px; padding: 4px; text-align: center; color: #e5b85b; font-size: 0.72rem; font-weight: bold; flex-shrink: 0; }
+
+    .timer-banner { background-color: #133527; border: 1px solid #2e5c46; border-radius: 6px; padding: 4px; text-align: center; color: #e5b85b; font-size: 0.72rem; font-weight: bold; flex-shrink: 0; margin-top: 2px; }
+
     .board { background-color: #113424; border: 1px solid #2b5943; border-radius: 8px; padding: 5px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
     .board-top { display: flex; justify-content: space-between; font-size: 0.58rem; color: #9ec2b0; }
     .numbers-grid { display: grid; grid-template-columns: 28px repeat(12, 1fr); grid-template-rows: repeat(3, 25px); gap: 3px; direction: ltr; }
@@ -48,6 +95,7 @@
     .cell.selected, .out-cell.selected { outline: 2px solid #e5b85b; }
     .cell.bet-on, .out-cell.bet-on { outline: 2px solid #fff; }
     .badge { position: absolute; top: -3px; left: -3px; background-color: #e5b85b; color: #000; font-size: 0.48rem; min-width: 13px; height: 13px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 2px; }
+
     .outside-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
     .outside-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
     .out-cell { background-color: #163d2c; border: 1px solid #2d5a45; border-radius: 5px; padding: 3px 1px; text-align: center; font-size: 0.6rem; cursor: pointer; position: relative; color: #fff; }
@@ -55,8 +103,10 @@
     .out-cell.red { background-color: #b82828; border-color: #8a1e1e; }
     .out-cell.black { background-color: #1a1a1a; border-color: #000; }
     .out-cell.bet-on { outline: 2px solid #fff; }
+
     .confirm-btn { background-color: #e5b85b; color: #0d261a; border: none; border-radius: 8px; padding: 7px; font-size: 0.8rem; font-weight: bold; cursor: pointer; width: 100%; flex-shrink: 0; }
     .confirm-btn:disabled { background-color: #3b4f44; color: #7d9688; cursor: not-allowed; }
+
     .chips { display: flex; justify-content: space-between; gap: 5px; flex-shrink: 0; }
     .chip { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.68rem; cursor: pointer; border: 2px solid rgba(255,255,255,0.3); color: #fff; }
     .chip.active { border: 2px solid #fff; outline: 2px solid #e5b85b; }
@@ -66,14 +116,18 @@
     .c1k { background-color: #b82828; }
     .c5k { background-color: #6f2da8; }
     .cmax { background-color: #2a2a2a; color: #e5b85b; }
+
     .controls { display: flex; gap: 4px; flex-shrink: 0; }
     .ctrl { background-color: #143528; border: 1px solid #2f5c47; border-radius: 6px; color: #fff; padding: 4px 2px; font-size: 0.6rem; cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; }
     .ctrl-total { flex: 2; background-color: #0d251b; border: 1px solid #2a5440; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.58rem; color: #9ec2b0; }
     .ctrl-total strong { color: #e5b85b; font-size: 0.74rem; }
+
     .footer-box { background-color: #0e2a1f; border: 1px solid #295441; border-radius: 8px; padding: 5px; text-align: center; flex-shrink: 0; }
     .footer-box .main { color: #bfd6ca; font-size: 0.78rem; font-weight: bold; }
     .footer-box .sub { color: #7fa391; font-size: 0.58rem; margin-top: 1px; }
+
     .toast { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background-color: #1d7a3c; color: #fff; padding: 8px 18px; border-radius: 16px; font-size: 0.78rem; font-weight: bold; display: none; z-index: 99; border: 1px solid #7fe0a0; box-shadow: 0 4px 12px rgba(0,0,0,0.5); text-align: center; white-space: nowrap; }
+
     .login-screen { position: fixed; inset: 0; background-color: #081810; display: flex; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
     .login-box { background-color: #0f2a1e; border: 1px solid #2b5943; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
     .login-box h2 { color: #e5b85b; text-align: center; font-size: 1rem; }
@@ -122,7 +176,7 @@
 
         <div class="wheel-box">
             <div class="pointer"></div>
-            <canvas id="wheel" width="300" height="300"></canvas>
+            <canvas id="wheel" width="350" height="350"></canvas>
             <div class="wheel-center">
                 <div class="t" id="timer">--:--</div>
                 <div class="s" id="wheelStatus">در انتظار اتصال</div>
@@ -430,8 +484,8 @@
             ctx.fillStyle = (num === 0) ? '#1d7a3c' : (reds.has(num) ? '#b82828' : '#1a1a1a');
             ctx.fill(); ctx.strokeStyle = '#c9a24b'; ctx.lineWidth = 1; ctx.stroke();
             ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + slice / 2 + Math.PI / 2);
-            ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(String(num), 0, -(r - 18)); ctx.restore();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(String(num), 0, -(r - 20)); ctx.restore();
         });
     }
 
@@ -489,17 +543,17 @@
                 showResultPanel(winner);
 
                 if (!lastHadBets) {
-                    showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
+                    showToast(`🎲 عدد ${winner} اومد!`, 'black');
                 } else {
                     const myResult = lastPlayerResults.find(r => r.username === myUsername);
                     if (!myResult) {
-                        showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
+                        showToast(`🎲 عدد ${winner} اومد!`, 'black');
                     } else if (myResult.net > 0) {
-                        showToast(`🎉 سود کردی! +${formatNum(myResult.net)} 💎 (عدد ${winner})`, 'win');
+                        showToast(`🎉 سود کردی! (عدد ${winner})`, 'win');
                     } else if (myResult.net === 0) {
                         showToast(`😔 همش رفت! (عدد ${winner} آمد)`, 'lose');
                     } else {
-                        showToast(`📉 ضرر کردی! ${formatNum(myResult.net)} 💎 (عدد ${winner})`, 'neutral');
+                        showToast(`📉 ضرر کردی! (عدد ${winner} آمد)`, 'neutral');
                     }
                 }
             }
@@ -527,9 +581,19 @@
 
     function showToast(msg, type = 'win') {
         toast.textContent = msg;
-        if (type === 'lose') { toast.style.backgroundColor = '#b82828'; toast.style.border = '1px solid #ff8a8a'; }
-        else if (type === 'neutral') { toast.style.backgroundColor = '#6b5a1f'; toast.style.border = '1px solid #e5b85b'; }
-        else { toast.style.backgroundColor = '#1d7a3c'; toast.style.border = '1px solid #7fe0a0'; }
+        if (type === 'lose') {
+            toast.style.backgroundColor = '#b82828';
+            toast.style.border = '1px solid #ff8a8a';
+        } else if (type === 'neutral') {
+            toast.style.backgroundColor = '#6b5a1f';
+            toast.style.border = '1px solid #e5b85b';
+        } else if (type === 'black') {
+            toast.style.backgroundColor = '#1a1a1a';
+            toast.style.border = '1px solid #444';
+        } else {
+            toast.style.backgroundColor = '#1d7a3c';
+            toast.style.border = '1px solid #7fe0a0';
+        }
         toast.style.display = 'block';
         setTimeout(() => toast.style.display = 'none', 2800);
     }
