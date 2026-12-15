@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -228,8 +227,7 @@
         const abs = Math.abs(n);
         if (abs >= 1000) {
             const k = abs / 1000;
-            const str = (Number.isInteger(k) ? k : k.toFixed(1)) + 'K';
-            return (n < 0 ? '-' : '') + str;
+            return (Number.isInteger(k) ? k : k.toFixed(1)) + 'K';
         }
         return n.toString();
     }
@@ -263,9 +261,8 @@
             balance = data.balance; render();
         } else if (data.type === 'state') {
             liveCountEl.textContent = data.usersOnline;
+            if (inResultPhase) return;
             const total = data.totalBet || 0;
-            if (inResultPhase) return; // در فاز نمایش نتیجه، پنل دست نخوره
-
             if (data.bets && data.bets.length > 0) {
                 let html = `<div class="panel-head"><span>👤 ${data.bettorsCount} نفر</span><span>💎 ${formatNum(total)}</span></div>`;
                 data.bets.slice(-10).forEach(b => {
@@ -416,20 +413,19 @@
 
     function showResultPanel(winner) {
         inResultPhase = true;
-        // نمایش نتیجه هر بازیکن در پنل شرط‌ها
         if (!lastHadBets || lastPlayerResults.length === 0) {
             betsPanel.innerHTML = `<div class="panel-head"><span>👤 0 نفر</span><span>💎 0</span></div><div class="empty-bets">هیچ شرطی بسته نشد</div>`;
         } else {
             let html = `<div class="panel-head"><span>نتیجه راند</span><span>عدد ${winner}</span></div>`;
             lastPlayerResults.forEach(pr => {
-                const win = pr.net > 0;
-                const color = win ? '#2ecc71' : '#e74c3c';
-                const text = win ? '+' + formatNum(pr.net) : (pr.net === 0 ? '0' : formatNum(pr.net));
+                const isWin = pr.returned > 0;
+                const color = isWin ? '#2ecc71' : '#e74c3c';
+                const text = isWin ? '+' + formatNum(pr.returned) : '0';
                 html += `<div class="bet-item" style="border-right-color:${color}"><span>${pr.username}</span><span class="bet-amount" style="color:${color}">${text}</span></div>`;
             });
             betsPanel.innerHTML = html;
         }
-        // بعد از ۲ ثانیه پنل به حالت عادی برمی‌گرده
+        // بعد از ۲ ثانیه پاک کردن پنل و آماده‌سازی برای راند بعد
         setTimeout(() => {
             inResultPhase = false;
             bets = {};
@@ -458,18 +454,16 @@
                 spinning = false; wheelStatus.textContent = 'شرط باز است';
                 historyNumbers.push(winner); if (historyNumbers.length > 20) historyNumbers.shift();
                 renderHistory();
-                // نمایش نتیجه در پنل
                 showResultPanel(winner);
                 if (!lastHadBets) {
                     showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
                 } else {
                     const myResult = lastPlayerResults.find(r => r.username === myUsername);
-                    if (myResult && myResult.net > 0) {
-                        showToast(`🎉 برنده شدی! +${formatNum(myResult.net)} 💎 (عدد ${winner})`, 'win');
+                    if (myResult && myResult.returned > 0) {
+                        showToast(`🎉 برنده شدی! +${formatNum(myResult.returned)} 💎 (عدد ${winner})`, 'win');
                     } else if (myResult) {
                         showToast(`😔 باختی! (عدد ${winner} آمد)`, 'lose');
                     } else {
-                        // این بازیکن شرطی نداشته
                         showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
                     }
                 }
