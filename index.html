@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nitro self | سلف ساز</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Vazirmatn', Tahoma, Arial, sans-serif;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+        height: 100%;
+        overflow: hidden;
+    }
+    body {
+        background-color: #081810;
+        color: #e6efe9;
+        display: flex;
+        justify-content: center;
+    }
+    .app {
+        width: 100%;
+        max-width: 430px;
+        height: 100dvh;
+        background-color: #0d261a;
+        display: flex;
+        flex-direction: column;
+        padding: 6px 8px 6px;
+        gap: 5px;
+        overflow: hidden;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    .header-title {
+        color: #e5b85b;
+        font-size: 0.95rem;
+        font-weight: bold;
+    }
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .balance-box {
+        background-color: #123324;
+        border: 1px solid #2d5a44;
+        border-radius: 14px;
+        padding: 2px 8px;
+        font-size: 0.72rem;
+        color: #e5b85b;
+    }
+    .live-box {
+        background-color: #0f2d20;
+        border: 1px solid #2a5440;
+        border-radius: 14px;
+        padding: 2px 6px;
+        font-size: 0.62rem;
+        color: #9fc4b2;
+    }
+
+    .round-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-shrink: 0;
+    }
+    .round-id {
+        font-size: 0.65rem;
+        color: #a8c7b8;
+        direction: ltr;
+    }
+    .history {
+        display: flex;
+        gap: 3px;
+        direction: ltr;
+    }
+    .history span {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        font-weight: bold;
+        color: #fff;
+    }
+    .red { background-color: #b82828; }
+    .black { background-color: #1a1a1a; border: 1px solid #333; }
+    .green { background-color: #1d7a3c; }
+    .history .last { border: 2px solid #e5b85b; }
+
+    .wheel-row {
+        display: flex;
+        gap: 6px;
+        align-items: stretch;
+        flex-shrink: 0;
+    }
+    .bets-panel {
+        flex: 1;
+        background-color: #103021;
+        border: 1px solid #2b5742;
+        border-radius: 8px;
+        padding: 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.68rem;
+        max-height: 150px;
+        overflow-y: auto;
+    }
+    .wheel-box {
+        position: relative;
+        width: 150px;
+        height: 150px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    canvas {
+        width: 150px;
+        height: 150px;
+    }
+    .wheel-center {
+        position: absolute;
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        background-color: #2b2110;
+        border: 2px solid #c9a24b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #e5b85b;
+    }
+    .wheel-center .t {
+        font-size: 0.82rem;
+        font-weight: bold;
+    }
+    .wheel-center .s {
+        font-size: 0.46rem;
+        color: #d1bf91;
+        margin-top: 1px;
+    }
+    .pointer {
+        position: absolute;
+        top: -3px;
+        width: 0;
+        height: 0;
+        border-left: 6px solid transparent;
+        border-right: 6px solid transparent;
+        border-top: 11px solid #e5b85b;
+        z-index: 2;
+    }
+
+    .panel-head {
+        display: flex;
+        justify-content: space-between;
+        color: #a8c7b8;
+        font-size: 0.62rem;
+        padding-bottom: 3px;
+        border-bottom: 1px solid #224a38;
+    }
+    .bet-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #163d2c;
+        border-radius: 5px;
+        padding: 3px 6px;
+        border-right: 2px solid #e5b85b;
+        font-size: 0.65rem;
+        gap: 4px;
+    }
+    .bet-user {
+        color: #9ec2b0;
+        font-size: 0.58rem;
+    }
+    .bet-amount {
+        color: #e5b85b;
+        font-weight: bold;
+        font-size: 0.65rem;
+    }
+    .empty-bets {
+        margin: auto;
+        color: #5d806f;
+        font-size: 0.68rem;
+    }
+
+    .timer-banner {
+        background-color: #133527;
+        border: 1px solid #2e5c46;
+        border-radius: 6px;
+        padding: 4px;
+        text-align: center;
+        color: #e5b85b;
+        font-size: 0.72rem;
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+
+    .board {
+        background-color: #113424;
+        border: 1px solid #2b5943;
+        border-radius: 8px;
+        padding: 5px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+    .board-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.58rem;
+        color: #9ec2b0;
+    }
+
+    .numbers-grid {
+        display: grid;
+        grid-template-columns: 28px repeat(12, 1fr);
+        grid-template-rows: repeat(3, 25px);
+        gap: 3px;
+        direction: ltr;
+    }
+    .cell {
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.68rem;
+        cursor: pointer;
+        position: relative;
+        border: none;
+        color: #fff;
+    }
+    .cell:active { opacity: 0.8; }
+    .cell.red { background-color: #b82828; }
+    .cell.black { background-color: #1a1a1a; border: 1px solid #333; }
+    .cell.green {
+        background-color: #1d7a3c;
+        grid-column: 1;
+        grid-row: 1 / span 3;
+    }
+    .cell.selected, .out-cell.selected {
+        outline: 2px solid #e5b85b;
+    }
+    .cell.bet-on, .out-cell.bet-on {
+        outline: 2px solid #fff;
+    }
+    .badge {
+        position: absolute;
+        top: -3px;
+        left: -3px;
+        background-color: #e5b85b;
+        color: #000;
+        font-size: 0.48rem;
+        min-width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 2px;
+    }
+
+    .outside-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3px;
+    }
+    .outside-6 {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 3px;
+    }
+    .out-cell {
+        background-color: #163d2c;
+        border: 1px solid #2d5a45;
+        border-radius: 5px;
+        padding: 3px 1px;
+        text-align: center;
+        font-size: 0.6rem;
+        cursor: pointer;
+        position: relative;
+        color: #fff;
+    }
+    .out-cell small {
+        display: block;
+        color: #e5b85b;
+        font-size: 0.52rem;
+    }
+    .out-cell.red { background-color: #b82828; border-color: #8a1e1e; }
+    .out-cell.black { background-color: #1a1a1a; border-color: #000; }
+    .out-cell.bet-on { outline: 2px solid #fff; }
+
+    .confirm-btn {
+        background-color: #e5b85b;
+        color: #0d261a;
+        border: none;
+        border-radius: 8px;
+        padding: 7px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        cursor: pointer;
+        width: 100%;
+        flex-shrink: 0;
+    }
+    .confirm-btn:disabled {
+        background-color: #3b4f44;
+        color: #7d9688;
+        cursor: not-allowed;
+    }
+
+    .chips {
+        display: flex;
+        justify-content: space-between;
+        gap: 5px;
+        flex-shrink: 0;
+    }
+    .chip {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.68rem;
+        cursor: pointer;
+        border: 2px solid rgba(255,255,255,0.3);
+        color: #fff;
+    }
+    .chip.active {
+        border: 2px solid #fff;
+        outline: 2px solid #e5b85b;
+    }
+    .c10 { background-color: #2b5c8f; }
+    .c100 { background-color: #278052; }
+    .c500 { background-color: #cc6f1f; }
+    .c1k { background-color: #b82828; }
+    .c5k { background-color: #6f2da8; }
+    .cmax { background-color: #2a2a2a; color: #e5b85b; }
+
+    .controls {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+    }
+    .ctrl {
+        background-color: #143528;
+        border: 1px solid #2f5c47;
+        border-radius: 6px;
+        color: #fff;
+        padding: 4px 2px;
+        font-size: 0.6rem;
+        cursor: pointer;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1px;
+    }
+    .ctrl-total {
+        flex: 2;
+        background-color: #0d251b;
+        border: 1px solid #2a5440;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.58rem;
+        color: #9ec2b0;
+    }
+    .ctrl-total strong {
+        color: #e5b85b;
+        font-size: 0.74rem;
+    }
+
+    .footer-box {
+        background-color: #0e2a1f;
+        border: 1px solid #295441;
+        border-radius: 8px;
+        padding: 5px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .footer-box .main {
+        color: #bfd6ca;
+        font-size: 0.78rem;
+        font-weight: bold;
+    }
+    .footer-box .sub {
+        color: #7fa391;
+        font-size: 0.58rem;
+        margin-top: 1px;
+    }
+    .hash {
+        text-align: center;
+        color: #4f6e60;
+        font-size: 0.52rem;
+        direction: ltr;
+        flex-shrink: 0;
+    }
+
+    .toast {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #1d7a3c;
+        color: #fff;
+        padding: 8px 18px;
+        border-radius: 16px;
+        font-size: 0.78rem;
+        font-weight: bold;
+        display: none;
+        z-index: 99;
+        border: 1px solid #7fe0a0;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .login-screen {
+        position: fixed;
+        inset: 0;
+        background-color: #081810;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+        padding: 20px;
+    }
+    .login-box {
+        background-color: #0f2a1e;
+        border: 1px solid #2b5943;
+        border-radius: 14px;
+        padding: 20px;
+        width: 100%;
+        max-width: 340px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .login-box h2 {
+        color: #e5b85b;
+        text-align: center;
+        font-size: 1rem;
+    }
+    .login-box input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #2d5a45;
+        background-color: #0d251b;
+        color: #fff;
+        font-size: 0.82rem;
+        outline: none;
+    }
+    .login-box input:focus {
+        border-color: #e5b85b;
+    }
+    .login-btn {
+        background-color: #e5b85b;
+        color: #0d261a;
+        border: none;
+        border-radius: 8px;
+        padding: 10px;
+        font-weight: bold;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+    .login-err {
+        color: #ff6b6b;
+        font-size: 0.7rem;
+        text-align: center;
+        min-height: 14px;
+    }
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+    <div class="login-box">
+        <h2>ورود به رولت سلطنتی</h2>
+        <input type="text" id="loginUser" placeholder="نام کاربری" autocomplete="off">
+        <input type="password" id="loginPass" placeholder="رمز ورود">
+        <button class="login-btn" onclick="doLogin()">ورود / ثبت‌نام</button>
+        <div class="login-err" id="loginErr"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="app">
+    <div class="header">
+        <div class="header-title">رولت سلطنتی</div>
+        <div class="header-right">
+            <div class="live-box" id="liveBox">🟢 لایو · <span id="liveCount">1</span> نفر</div>
+            <div class="balance-box">💎 <span id="balance">10,000</span></div>
+        </div>
+    </div>
+
+    <div class="round-row">
+        <div class="round-id" id="roundId">راند #0</div>
+        <div class="history" id="history">
+            <span class="red">23</span>
+            <span class="red">14</span>
+            <span class="red">1</span>
+            <span class="red">9</span>
+            <span class="black">31</span>
+            <span class="black">2</span>
+            <span class="black last">31</span>
+        </div>
+    </div>
+
+    <div class="wheel-row">
+        <div class="bets-panel" id="betsPanel">
+            <div class="panel-head">
+                <span id="bettorCount">👤 ۰ نفر</span>
+                <span id="panelTotal">💎 ۰</span>
+            </div>
+            <div class="empty-bets">شرطی ثبت نشده</div>
+        </div>
+
+        <div class="wheel-box">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="300" height="300"></canvas>
+            <div class="wheel-center">
+                <div class="t" id="timer">00:15</div>
+                <div class="s" id="wheelStatus">شرط باز است</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="timer-banner" id="timerBanner">⏳ ۱۵ ثانیه تا چرخش · شرط‌هایت را بگذار</div>
+
+    <div class="board">
+        <div class="board-top">
+            <span id="chipInfo">ژتون انتخابی: 1K</span>
+            <span>ضریب اعداد تک: ×36</span>
+        </div>
+
+        <div class="numbers-grid" id="numbersGrid">
+            <button class="cell green" data-id="0">0</button>
+        </div>
+
+        <div class="outside-3">
+            <button class="out-cell" data-id="1-12">1–12 <small>×3</small></button>
+            <button class="out-cell" data-id="13-24">13–24 <small>×3</small></button>
+            <button class="out-cell" data-id="25-36">25–36 <small>×3</small></button>
+        </div>
+
+        <div class="outside-6">
+            <button class="out-cell" data-id="1-18">1–18 <small>×2</small></button>
+            <button class="out-cell" data-id="even">زوج <small>×2</small></button>
+            <button class="out-cell red" data-id="red">قرمز <small>×2</small></button>
+            <button class="out-cell black" data-id="black">مشکی <small>×2</small></button>
+            <button class="out-cell" data-id="odd">فرد <small>×2</small></button>
+            <button class="out-cell" data-id="19-36">19–36 <small>×2</small></button>
+        </div>
+    </div>
+
+    <button class="confirm-btn" id="confirmBtn" disabled onclick="confirmBets()">ثبت شرط</button>
+
+    <div class="chips">
+        <div class="chip c10" data-val="10">10</div>
+        <div class="chip c100" data-val="100">100</div>
+        <div class="chip c500" data-val="500">500</div>
+        <div class="chip c1k active" data-val="1000">1K</div>
+        <div class="chip c5k" data-val="5000">5K</div>
+        <div class="chip cmax" data-val="max">MAX</div>
+    </div>
+
+    <div class="controls">
+        <button class="ctrl" onclick="clearPending()">🗑️<span>پاک</span></button>
+        <button class="ctrl" onclick="undoPending()">↩️<span>برگردان</span></button>
+        <div class="ctrl-total">
+            <span>جمع شرط‌های این راند</span>
+            <strong id="totalBet">0 💎</strong>
+        </div>
+    </div>
+
+    <div class="footer-box">
+        <div class="main">روی میز ژتون بگذار</div>
+        <div class="sub" id="footerSub">شرط‌ها تا ۰۰:۱۵ باز است</div>
+    </div>
+</div>
+
+<script>
+    const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+    const wheelOrder = [0, 26, 3, 35, 12, 28, 7, 29, 18, 22, 9, 31, 14, 20, 1, 33, 16, 24, 5, 10, 23, 8, 30, 11, 36, 13, 27, 6, 34, 17, 25, 2, 21, 4, 19, 15, 32];
+
+    let balance = 10000;
+    let chip = 1000;
+    let bets = {};         // { id: { amount, user } }
+    let pending = {};
+    let pendingLog = [];
+    let spinning = false;
+    let betLocked = false;
+    let roundTime = 15;
+    let timerInterval = null;
+    let currentUser = null;
+    let historyNumbers = [23,14,1,9,31,2,31];
+    let gameInitialized = false;
+
+    const balanceEl = document.getElementById('balance');
+    const totalBetEl = document.getElementById('totalBet');
+    const betsPanel = document.getElementById('betsPanel');
+    const timerEl = document.getElementById('timer');
+    const timerBanner = document.getElementById('timerBanner');
+    const footerSub = document.getElementById('footerSub');
+    const grid = document.getElementById('numbersGrid');
+    const toast = document.getElementById('toast');
+    const roundIdEl = document.getElementById('roundId');
+    const liveCountEl = document.getElementById('liveCount');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const chipInfo = document.getElementById('chipInfo');
+    const wheelStatus = document.getElementById('wheelStatus');
+    const loginScreen = document.getElementById('loginScreen');
+    const loginUser = document.getElementById('loginUser');
+    const loginPass = document.getElementById('loginPass');
+    const loginErr = document.getElementById('loginErr');
+
+    function formatNum(n) {
+        if (n >= 1000) {
+            const k = n / 1000;
+            return (Number.isInteger(k) ? k : k.toFixed(1)) + 'K';
+        }
+        return n.toString();
+    }
+
+    function getUserData(username) {
+        try {
+            const raw = localStorage.getItem('roulette_user_' + username);
+            return raw ? JSON.parse(raw) : null;
+        } catch(e) {
+            return null;
+        }
+    }
+
+    function saveUserData() {
+        if (!currentUser) return;
+        const existing = getUserData(currentUser);
+        const data = {
+            balance,
+            historyNumbers,
+            password: existing ? existing.password : loginPass.value
+        };
+        localStorage.setItem('roulette_user_' + currentUser, JSON.stringify(data));
+    }
+
+    function doLogin() {
+        const u = loginUser.value.trim();
+        const p = loginPass.value.trim();
+        if (!u || !p) {
+            loginErr.textContent = 'نام کاربری و رمز را وارد کنید';
+            return;
+        }
+        const existing = getUserData(u);
+        if (existing) {
+            if (existing.password !== p) {
+                loginErr.textContent = 'رمز اشتباه است';
+                return;
+            }
+            balance = existing.balance;
+            historyNumbers = existing.historyNumbers || historyNumbers;
+        } else {
+            const data = { balance: 10000, historyNumbers, password: p };
+            localStorage.setItem('roulette_user_' + u, JSON.stringify(data));
+            balance = 10000;
+        }
+        currentUser = u;
+        saveUserData();
+        loginScreen.style.display = 'none';
+        startGame();
+    }
+
+    function startGame() {
+        if (gameInitialized) {
+            renderHistory();
+            render();
+            return;
+        }
+        gameInitialized = true;
+        buildGrid();
+        drawWheel(0);
+        renderHistory();
+        render();
+        startTimer();
+        updateRoundId();
+    }
+
+    function renderHistory() {
+        const hist = document.getElementById('history');
+        hist.innerHTML = '';
+        historyNumbers.slice(-7).forEach((n, idx, arr) => {
+            const s = document.createElement('span');
+            s.textContent = n;
+            s.className = (n === 0 ? 'green' : reds.has(n) ? 'red' : 'black') + (idx === arr.length - 1 ? ' last' : '');
+            hist.appendChild(s);
+        });
+    }
+
+    function getRoundNumber() {
+        const now = new Date();
+        const secondsToday = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        return Math.floor(secondsToday / 19);
+    }
+
+    function updateRoundId() {
+        roundIdEl.textContent = 'راند #' + getRoundNumber().toLocaleString();
+    }
+
+    liveCountEl.textContent = '1';
+    setInterval(updateRoundId, 1000);
+
+    function buildGrid() {
+        const rows = [
+            [3,6,9,12,15,18,21,24,27,30,33,36],
+            [2,5,8,11,14,17,20,23,26,29,32,35],
+            [1,4,7,10,13,16,19,22,25,28,31,34]
+        ];
+        rows.forEach(row => {
+            row.forEach(num => {
+                const btn = document.createElement('button');
+                btn.className = 'cell ' + (reds.has(num) ? 'red' : 'black');
+                btn.dataset.id = num;
+                btn.textContent = num;
+                btn.onclick = () => addPending(num.toString());
+                grid.appendChild(btn);
+            });
+        });
+
+        document.querySelectorAll('.out-cell').forEach(btn => {
+            btn.onclick = () => addPending(btn.dataset.id);
+        });
+
+        const zeroBtn = grid.querySelector('.cell.green');
+        zeroBtn.onclick = () => addPending('0');
+
+        document.querySelectorAll('.chip').forEach(c => {
+            c.onclick = () => {
+                if (betLocked || spinning) return;
+                document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+                c.classList.add('active');
+                if (c.dataset.val === 'max') {
+                    chip = Math.max(0, balance - totalBet());
+                } else {
+                    chip = parseInt(c.dataset.val);
+                }
+                updateChipInfo();
+            };
+        });
+        updateChipInfo();
+    }
+
+    function updateChipInfo() {
+        chipInfo.textContent = 'ژتون انتخابی: ' + formatNum(chip);
+    }
+
+    function totalBet() {
+        return Object.values(bets).reduce((sum, b) => sum + (b.amount || 0), 0);
+    }
+
+    function pendingTotal() {
+        return Object.values(pending).reduce((a,b) => a + b, 0);
+    }
+
+    function addPending(id) {
+        if (spinning || betLocked) return;
+        if (totalBet() + pendingTotal() + chip > balance) {
+            showToast('موجودی کافی نیست', 'lose');
+            return;
+        }
+        pending[id] = (pending[id] || 0) + chip;
+        pendingLog.push({ id, amount: chip });
+        render();
+    }
+
+    function undoPending() {
+        if (spinning || betLocked || pendingLog.length === 0) return;
+        const last = pendingLog.pop();
+        if (pending[last.id]) {
+            pending[last.id] -= last.amount;
+            if (pending[last.id] <= 0) delete pending[last.id];
+        }
+        render();
+    }
+
+    function clearPending() {
+        if (spinning || betLocked) return;
+        pending = {};
+        pendingLog = [];
+        render();
+    }
+
+    function confirmBets() {
+        if (spinning || betLocked) return;
+        const keys = Object.keys(pending);
+        if (keys.length === 0) return;
+        const totalPending = pendingTotal();
+        if (totalPending > balance) {
+            showToast('موجودی کافی نیست', 'lose');
+            return;
+        }
+        balance -= totalPending;
+        keys.forEach(id => {
+            bets[id] = {
+                amount: (bets[id]?.amount || 0) + pending[id],
+                user: currentUser
+            };
+        });
+        pending = {};
+        pendingLog = [];
+        betLocked = true;
+        render();
+        saveUserData();
+    }
+
+    function render() {
+        const t = totalBet();
+        balanceEl.textContent = balance.toLocaleString();
+        totalBetEl.textContent = formatNum(t) + ' 💎';
+
+        document.querySelectorAll('.cell, .out-cell').forEach(el => {
+            const id = el.dataset.id;
+            el.classList.remove('bet-on', 'selected');
+            const old = el.querySelector('.badge');
+            if (old) old.remove();
+            if (bets[id]) {
+                el.classList.add('bet-on');
+                const b = document.createElement('div');
+                b.className = 'badge';
+                b.textContent = formatNum(bets[id].amount);
+                el.appendChild(b);
+            }
+            if (pending[id]) {
+                el.classList.add('selected');
+                const b2 = document.createElement('div');
+                b2.className = 'badge';
+                b2.style.backgroundColor = '#fff';
+                b2.textContent = formatNum(pending[id]);
+                el.appendChild(b2);
+            }
+        });
+
+        const betKeys = Object.keys(bets);
+        const bettors = betKeys.length > 0 ? 1 : 0;
+        const panelHead = `<div class="panel-head"><span>👤 ${bettors} نفر</span><span>💎 ${formatNum(t)}</span></div>`;
+
+        if (betKeys.length === 0) {
+            betsPanel.innerHTML = panelHead + '<div class="empty-bets">شرطی ثبت نشده</div>';
+        } else if (betKeys.length === 1) {
+            const k = betKeys[0];
+            let name = k;
+            if (!isNaN(k)) name = 'عدد ' + k;
+            else if (k === 'red') name = 'قرمز';
+            else if (k === 'black') name = 'مشکی';
+            else if (k === 'even') name = 'زوج';
+            else if (k === 'odd') name = 'فرد';
+            else if (k === '1-12') name = '1 تا 12';
+            else if (k === '13-24') name = '13 تا 24';
+            else if (k === '25-36') name = '25 تا 36';
+            else if (k === '1-18') name = '1 تا 18';
+            else if (k === '19-36') name = '19 تا 36';
+            betsPanel.innerHTML = panelHead +
+                `<div class="bet-item"><span>${name} <span class="bet-user">(${bets[k].user})</span></span><span class="bet-amount">${formatNum(bets[k].amount)}</span></div>`;
+        } else {
+            const user = bets[betKeys[0]].user || '';
+            betsPanel.innerHTML = panelHead +
+                `<div class="bet-item"><span>${betKeys.length} شرط <span class="bet-user">(${user})</span></span><span class="bet-amount">${formatNum(t)}</span></div>`;
+        }
+
+        const hasPending = Object.keys(pending).length > 0;
+        confirmBtn.disabled = !hasPending || spinning || betLocked;
+    }
+
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const r = canvas.width / 2 - 6;
+    let rotation = 0;
+
+    function drawWheel(rot) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const slice = (2 * Math.PI) / 37;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.strokeStyle = '#c9a24b';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+
+        wheelOrder.forEach((num, i) => {
+            const start = rot - Math.PI / 2 - slice / 2 + i * slice;
+            const end = start + slice;
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r - 4, start, end);
+            ctx.closePath();
+
+            if (num === 0) ctx.fillStyle = '#1d7a3c';
+            else if (reds.has(num)) ctx.fillStyle = '#b82828';
+            else ctx.fillStyle = '#1a1a1a';
+            ctx.fill();
+
+            ctx.strokeStyle = '#c9a24b';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(start + slice / 2 + Math.PI / 2);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 13px Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(num), 0, -(r - 18));
+            ctx.restore();
+        });
+    }
+
+    function startAutoSpin() {
+        if (spinning) return;
+        spinning = true;
+        betLocked = false;
+        clearInterval(timerInterval);
+
+        pending = {};
+        pendingLog = [];
+
+        timerEl.textContent = 'می‌چرخه..';
+        wheelStatus.textContent = '';
+        timerBanner.textContent = '🎲 در حال چرخش...';
+
+        const winIndex = Math.floor(Math.random() * 37);
+        const winner = wheelOrder[winIndex];
+
+        const slice = (2 * Math.PI) / 37;
+        const extraSpins = 5 * 2 * Math.PI;
+        const targetOffset = - (winIndex * slice);
+        const startRot = rotation;
+        let finalRot = extraSpins + targetOffset;
+        while (finalRot < startRot + extraSpins) finalRot += 2 * Math.PI;
+
+        const duration = 4000;
+        const t0 = performance.now();
+
+        function anim(now) {
+            const p = Math.min((now - t0) / duration, 1);
+            const ease = 1 - Math.pow(1 - p, 3);
+            const cur = startRot + (finalRot - startRot) * ease;
+            drawWheel(cur);
+            if (p < 1) requestAnimationFrame(anim);
+            else {
+                rotation = finalRot % (2 * Math.PI);
+                finishSpin(winner);
+            }
+        }
+        requestAnimationFrame(anim);
+    }
+
+    function finishSpin(winner) {
+        historyNumbers.push(winner);
+        if (historyNumbers.length > 20) historyNumbers.shift();
+        renderHistory();
+
+        const hadBets = Object.keys(bets).length > 0;
+
+        let totalReturn = 0;
+        for (let id in bets) {
+            const amt = bets[id].amount;
+            let mult = 0;
+            if (id === winner.toString()) mult = 36;
+            else if (id === 'red' && reds.has(winner)) mult = 2;
+            else if (id === 'black' && winner !== 0 && !reds.has(winner)) mult = 2;
+            else if (id === 'even' && winner !== 0 && winner % 2 === 0) mult = 2;
+            else if (id === 'odd' && winner % 2 !== 0) mult = 2;
+            else if (id === '1-18' && winner >= 1 && winner <= 18) mult = 2;
+            else if (id === '19-36' && winner >= 19 && winner <= 36) mult = 2;
+            else if (id === '1-12' && winner >= 1 && winner <= 12) mult = 3;
+            else if (id === '13-24' && winner >= 13 && winner <= 24) mult = 3;
+            else if (id === '25-36' && winner >= 25 && winner <= 36) mult = 3;
+            if (mult > 0) totalReturn += amt * mult;
+        }
+
+        balance += totalReturn;
+        bets = {};
+        spinning = false;
+        betLocked = false;
+        updateRoundId();
+        render();
+        saveUserData();
+
+        wheelStatus.textContent = 'شرط باز است';
+
+        if (!hadBets) {
+            showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
+        } else if (totalReturn > 0) {
+            showToast(`🎉 برنده شدی! ${formatNum(totalReturn)} 💎 (عدد ${winner})`, 'win');
+        } else {
+            showToast(`😔 باختی! (عدد ${winner} آمد)`, 'lose');
+        }
+
+        roundTime = 15;
+        startTimer();
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            if (spinning) return;
+            roundTime--;
+            if (roundTime <= 0) {
+                clearInterval(timerInterval);
+                startAutoSpin();
+            } else {
+                updateTimerUI();
+            }
+        }, 1000);
+    }
+
+    function updateTimerUI() {
+        const s = roundTime < 10 ? '0' + roundTime : roundTime;
+        timerEl.textContent = `00:${s}`;
+        timerBanner.textContent = `⏳ ${roundTime} ثانیه تا چرخش · شرط‌هایت را بگذار`;
+        footerSub.textContent = `شرط‌ها تا ۰۰:${s} باز است`;
+    }
+
+    function showToast(msg, type = 'win') {
+        toast.textContent = msg;
+        if (type === 'lose') {
+            toast.style.backgroundColor = '#b82828';
+            toast.style.border = '1px solid #ff8a8a';
+        } else if (type === 'neutral') {
+            toast.style.backgroundColor = '#6b5a1f';
+            toast.style.border = '1px solid #e5b85b';
+        } else {
+            toast.style.backgroundColor = '#1d7a3c';
+            toast.style.border = '1px solid #7fe0a0';
+        }
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 2800);
+    }
+</script>
+</body>
+</html>
