@@ -14,3 +14,5 @@ class_name = "RouletteRoom"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RouletteRoom"]
+
+workers_dev = true
