@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -285,7 +286,6 @@
             const total = data.totalBet || 0;
 
             if (data.bets && data.bets.length > 0) {
-                // گروه‌بندی شرط‌ها بر اساس کاربر
                 const byUser = {};
                 data.bets.forEach(b => {
                     if (!byUser[b.username]) byUser[b.username] = { count: 0, total: 0, items: [] };
@@ -436,6 +436,13 @@
         });
     }
 
+    // تعیین رنگ بر اساس سود خالص
+    function resultColorAndText(net) {
+        if (net > 0) return { color: '#2ecc71', text: '+' + formatNum(net) };
+        if (net === 0) return { color: '#e74c3c', text: '0' };
+        return { color: '#e74c3c', text: formatNum(net) };
+    }
+
     function showResultPanel(winner) {
         inResultPhase = true;
         timerEl.textContent = 'نتیجه';
@@ -449,9 +456,7 @@
         } else {
             let html = `<div class="panel-head"><span>نتیجه راند</span><span>عدد ${winner}</span></div>`;
             lastPlayerResults.forEach(pr => {
-                const isWin = pr.returned > 0;
-                const color = isWin ? '#2ecc71' : '#e74c3c';
-                const text = isWin ? '+' + formatNum(pr.returned) : '0';
+                const { color, text } = resultColorAndText(pr.net);
                 html += `<div class="bet-item" style="border-right-color:${color}"><span>${pr.username}</span><span class="bet-amount" style="color:${color}">${text}</span></div>`;
             });
             betsPanel.innerHTML = html;
@@ -485,16 +490,19 @@
                 historyNumbers.push(winner); if (historyNumbers.length > 20) historyNumbers.shift();
                 renderHistory();
                 showResultPanel(winner);
+
                 if (!lastHadBets) {
                     showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
                 } else {
                     const myResult = lastPlayerResults.find(r => r.username === myUsername);
-                    if (myResult && myResult.returned > 0) {
-                        showToast(`🎉 برنده شدی! +${formatNum(myResult.returned)} 💎 (عدد ${winner})`, 'win');
-                    } else if (myResult) {
-                        showToast(`😔 باختی! (عدد ${winner} آمد)`, 'lose');
-                    } else {
+                    if (!myResult) {
                         showToast(`🎲 عدد ${winner} اومد!`, 'neutral');
+                    } else if (myResult.net > 0) {
+                        showToast(`🎉 سود کردی! +${formatNum(myResult.net)} 💎 (عدد ${winner})`, 'win');
+                    } else if (myResult.net === 0) {
+                        showToast(`😔 همش رفت! (عدد ${winner} آمد)`, 'lose');
+                    } else {
+                        showToast(`📉 ضرر کردی! ${formatNum(myResult.net)} 💎 (عدد ${winner})`, 'neutral');
                     }
                 }
             }
