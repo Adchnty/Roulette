@@ -127,7 +127,6 @@ export class RouletteRoom {
     this.spinning = false;
     this.bets = [];
     this.timer = 15;
-
     this.broadcast({ type: 'round_start', timer: this.timer });
     this.broadcast({ type: 'timer', value: this.timer });
     this.broadcastState();
@@ -154,9 +153,11 @@ export class RouletteRoom {
     const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 
     const userReturn = {};
-    bettedUsers.forEach(u => { userReturn[u] = 0; });
+    const userStaked = {};
+    bettedUsers.forEach(u => { userReturn[u] = 0; userStaked[u] = 0; });
 
     for (const bet of currentBets) {
+      userStaked[bet.username] += bet.amount;
       let mult = 0;
       if (bet.id === winner.toString()) mult = 36;
       else if (bet.id === 'red' && reds.has(winner)) mult = 2;
@@ -170,20 +171,21 @@ export class RouletteRoom {
       else if (bet.id === '25-36' && winner >= 25 && winner <= 36) mult = 3;
 
       if (mult > 0) {
-        const user = this.users.get(bet.username);
-        const returnAmt = bet.amount * mult;
-        if (user) {
-          user.balance += returnAmt;
-          userReturn[bet.username] += returnAmt;
-        }
+        userReturn[bet.username] += bet.amount * mult;
       }
     }
 
+    for (const u of bettedUsers) {
+      const user = this.users.get(u);
+      if (user) user.balance += userReturn[u];
+    }
     await this.saveUsers();
 
     const playerResults = bettedUsers.map(u => ({
       username: u,
-      returned: userReturn[u] || 0
+      returned: userReturn[u] || 0,
+      staked: userStaked[u] || 0,
+      net: (userReturn[u] || 0) - (userStaked[u] || 0)
     }));
 
     this.broadcast({
@@ -194,13 +196,15 @@ export class RouletteRoom {
       usersOnline: this.sessions.size
     });
 
-    for (const [username, ws] of this.sessions.entries()) {
-      const u = this.users.get(username);
-      if (u) ws.send(JSON.stringify({ type: 'balance', balance: u.balance }));
-    }
+    // آپدیت موجودی فقط بعد از پایان ۴ ثانیه چرخش
+    setTimeout(() => {
+      for (const [username, ws] of this.sessions.entries()) {
+        const u = this.users.get(username);
+        if (u) ws.send(JSON.stringify({ type: 'balance', balance: u.balance }));
+      }
+    }, 4000);
 
-    // ۴ ثانیه چرخش + ۲ ثانیه نمایش نتیجه = ۶ ثانیه
-    // در این مدت هیچ تایمر جدیدی فرستاده نمی‌شه
+    // ۴ ثانیه چرخش + ۲ ثانیه نتیجه = ۶ ثانیه
     setTimeout(() => {
       this.bets = [];
       this.spinning = false;
