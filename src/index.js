@@ -127,6 +127,8 @@ export class RouletteRoom {
     this.spinning = false;
     this.bets = [];
     this.timer = 15;
+
+    this.broadcast({ type: 'round_start', timer: this.timer });
     this.broadcast({ type: 'timer', value: this.timer });
     this.broadcastState();
 
@@ -151,7 +153,6 @@ export class RouletteRoom {
     const winner = Math.floor(Math.random() * 37);
     const reds = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 
-    // خروجی هر بازیکن از این چرخش (۰ برای باخت، مبلغ کل برگشتی برای برد)
     const userReturn = {};
     bettedUsers.forEach(u => { userReturn[u] = 0; });
 
@@ -180,7 +181,6 @@ export class RouletteRoom {
 
     await this.saveUsers();
 
-    // نتایج نمایشی: هر بازیکن با مبلغ برگشتی از این چرخش
     const playerResults = bettedUsers.map(u => ({
       username: u,
       returned: userReturn[u] || 0
@@ -199,12 +199,11 @@ export class RouletteRoom {
       if (u) ws.send(JSON.stringify({ type: 'balance', balance: u.balance }));
     }
 
-    // ۴ ثانیه انیمیشن + ۲ ثانیه نمایش نتیجه = ۶ ثانیه صبر
-    // بعد شرط‌ها پاک و راند جدید با تایمر ۱۵ ثانیه شروع می‌شود
+    // ۴ ثانیه چرخش + ۲ ثانیه نمایش نتیجه = ۶ ثانیه
+    // در این مدت هیچ تایمر جدیدی فرستاده نمی‌شه
     setTimeout(() => {
       this.bets = [];
       this.spinning = false;
-      this.broadcastState();
       this.roundActive = false;
       this.startRound();
     }, 6000);
